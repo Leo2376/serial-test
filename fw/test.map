@@ -1,0 +1,105 @@
+
+Discarded input sections
+
+ .text          0x00000000        0x0 start.o
+ .data          0x00000000        0x0 start.o
+ .bss           0x00000000        0x0 start.o
+ .riscv.attributes
+                0x00000000       0x35 start.o
+ .text          0x00000000        0x0 main.o
+ .data          0x00000000        0x0 main.o
+ .bss           0x00000000        0x0 main.o
+ .text.trap_handler
+                0x00000000      0x158 main.o
+ .bss.timer_ticks
+                0x00000000        0x4 main.o
+ .comment       0x00000000       0x23 main.o
+ .riscv.attributes
+                0x00000000       0x37 main.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+ROM              0x60000000         0x00004000         xr
+BRAM             0x60050000         0x00010000         xrw
+DDR              0x40000000         0x10000000         xrw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+LOAD start.o
+LOAD main.o
+
+.text           0x60000000      0x380
+ *(.text.start)
+ .text.start    0x60000000       0x6c start.o
+                0x60000000                _start
+                0x60000060                _trap_vector
+ *(.text .text.*)
+ .text.uart_putc
+                0x6000006c       0x20 main.o
+ .text.uart_puts
+                0x6000008c       0x50 main.o
+ .text.uart_puthex
+                0x600000dc       0x64 main.o
+ .text.test_region.isra.0
+                0x60000140       0x84 main.o
+ .text.startup.main
+                0x600001c4       0xdc main.o
+                0x600001c4                main
+                0x600002a0                        . = ALIGN (0x4)
+ *(.rodata .rodata.*)
+ .rodata.trap_handler.str1.4
+                0x600002a0       0xca main.o
+                                 0x16 (size before relaxing)
+ .rodata.main.str1.4
+                0x6000036a       0xb2 main.o
+ *fill*         0x6000036a        0x2 
+ .rodata.h.0    0x6000036c       0x11 main.o
+                0x60000380                        . = ALIGN (0x4)
+ *fill*         0x6000037d        0x3 
+
+.rela.dyn       0x60000380        0x0
+ .rela.text.start
+                0x60000380        0x0 start.o
+
+.data           0x60050000        0x4 load address 0x60000380
+                0x60050000                        . = ALIGN (0x4)
+                0x60050000                        __data_start = .
+ *(.data .data.*)
+ .data.rng_state
+                0x60050000        0x4 main.o
+ *(.sdata .sdata.*)
+                0x60050004                        . = ALIGN (0x4)
+                0x60050004                        __data_end = .
+                0x60000380                        __data_load_start = LOADADDR (.data)
+
+.bss            0x60050004     0x4000 load address 0x60000384
+                0x60050004                        . = ALIGN (0x4)
+                0x60050004                        __bss_start = .
+ *(.bss .bss.*)
+ .bss.expect    0x60050004     0x4000 main.o
+ *(.sbss .sbss.*)
+ *(COMMON)
+                0x60054004                        . = ALIGN (0x4)
+                0x60054004                        __bss_end = .
+
+.stack          0x60054004     0xbffc load address 0x60000384
+                0x60054010                        . = ALIGN (0x10)
+ *fill*         0x60054004        0xc 
+                0x60054010                        __stack_bottom = .
+                0x60060000                        . = (ORIGIN (BRAM) + LENGTH (BRAM))
+ *fill*         0x60054010     0xbff0 
+                0x60060000                        __stack_top = .
+
+.ddr            0x40000000        0x0
+                0x40000000                        . = ALIGN (0x10)
+                0x40000000                        __ddr_start = .
+                0x60050800                        __global_pointer$ = (__data_start + 0x800)
+
+/DISCARD/
+ *(.eh_frame)
+ *(.eh_frame_hdr)
+ *(.comment)
+ *(.riscv.attributes)
+OUTPUT(test.elf elf32-littleriscv)
