@@ -2,7 +2,7 @@
 // Clock plan:
 //   clk100 (board osc) -> PLL -> clk_sys 50 MHz (CPU/peripherals/slink1)
 //   clk_link2_i = MIG ui_clk (~83.3 MHz): serial link #2's link clock AND the
-//   DDR AXI domain -> axi_dwidth_converter (32<->128) -> MIG S_AXI, all in the
+//   DDR AXI domain -> axi_dwc (32<->128 AXI width converter) -> MIG S_AXI, in the
 //   ui_clk domain, so no extra clock-conversion IP is needed. The slink's own
 //   APB CDC crosses 0x6004_xxxx register accesses from clk_sys.
 // The two serial_link instances share no clock: only their 36 IF wires and
@@ -112,7 +112,7 @@ module top_arty
     logic [127:0] mig_wdata;
     logic [15:0]  mig_wstrb;
 
-    axi_dwidth_converter u_dwc (
+    axi_dwc u_dwc (
         .aclk           (mig_ui_clk),
         .aresetn        (~mig_ui_rst),
         .s_axi_awid     (ddr32_if.awid[3:0]),
@@ -194,6 +194,13 @@ module top_arty
         .m_axi_rvalid   (mig_rvalid),
         .m_axi_rready   (mig_rready)
     );
+
+    // The DWC returns 4-bit IDs; the SoC's axi_interface carries 6-bit IDs.
+    // CVA5's axi_adapter only indexes with rid[2:0]/bid[2:0] (its arid/awid
+    // upper bits are already '0), so tie the unused upper bits off explicitly
+    // to avoid X-propagation in sim and undriven nets in synthesis.
+    assign ddr32_if.rid[5:4] = '0;
+    assign ddr32_if.bid[5:4] = '0;
 
     ddr3_mig u_ddr3 (
         .ddr3_dq        (ddr3_dq),
