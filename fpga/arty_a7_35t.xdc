@@ -8,6 +8,46 @@ create_clock -period 10.000 -name sys_clk [get_ports clk100]
 # on the global clock backbone instead (Place 30-172).
 set_property CLOCK_DEDICATED_ROUTE BACKBONE [get_nets clk100_IBUF]
 
+# ---------------------------------------------------------------------------
+# Back-to-back serial_link forwarded clocks.
+# ddr_rcv_clk_o and clk_slow are toggle FFs clocked by each link's own clk_i,
+# dividing it by tx_phy_clk_div (RDL reset value 0x8, firmware leaves it
+# at reset): forwarded period = 8 x link-clock period. The peer samples the
+# 36 IF wires with the forwarded clock; every crossing between the link
+# clock domains is intentionally asynchronous (gray CDC FIFOs, validated in
+# simulation), so declare one async group per link instance.
+# ---------------------------------------------------------------------------
+create_generated_clock -name fwd_h0 -divide_by 8 \
+  -source [get_pins {u_soc/u_slink_host/gen_phy_channels[0].i_slink_phys_layer/i_serial_link_physical_tx/ddr_rcv_clk_o_reg/C}] \
+  [get_pins {u_soc/u_slink_host/gen_phy_channels[0].i_slink_phys_layer/i_serial_link_physical_tx/ddr_rcv_clk_o_reg/Q}]
+create_generated_clock -name fwd_h1 -divide_by 8 \
+  -source [get_pins {u_soc/u_slink_host/gen_phy_channels[1].i_slink_phys_layer/i_serial_link_physical_tx/ddr_rcv_clk_o_reg/C}] \
+  [get_pins {u_soc/u_slink_host/gen_phy_channels[1].i_slink_phys_layer/i_serial_link_physical_tx/ddr_rcv_clk_o_reg/Q}]
+create_generated_clock -name fslow_h0 -divide_by 8 \
+  -source [get_pins {u_soc/u_slink_host/gen_phy_channels[0].i_slink_phys_layer/i_serial_link_physical_tx/clk_slow_reg/C}] \
+  [get_pins {u_soc/u_slink_host/gen_phy_channels[0].i_slink_phys_layer/i_serial_link_physical_tx/clk_slow_reg/Q}]
+create_generated_clock -name fslow_h1 -divide_by 8 \
+  -source [get_pins {u_soc/u_slink_host/gen_phy_channels[1].i_slink_phys_layer/i_serial_link_physical_tx/clk_slow_reg/C}] \
+  [get_pins {u_soc/u_slink_host/gen_phy_channels[1].i_slink_phys_layer/i_serial_link_physical_tx/clk_slow_reg/Q}]
+create_generated_clock -name fwd_r0 -divide_by 8 \
+  -source [get_pins {u_soc/u_slink_remote/gen_phy_channels[0].i_slink_phys_layer/i_serial_link_physical_tx/ddr_rcv_clk_o_reg/C}] \
+  [get_pins {u_soc/u_slink_remote/gen_phy_channels[0].i_slink_phys_layer/i_serial_link_physical_tx/ddr_rcv_clk_o_reg/Q}]
+create_generated_clock -name fwd_r1 -divide_by 8 \
+  -source [get_pins {u_soc/u_slink_remote/gen_phy_channels[1].i_slink_phys_layer/i_serial_link_physical_tx/ddr_rcv_clk_o_reg/C}] \
+  [get_pins {u_soc/u_slink_remote/gen_phy_channels[1].i_slink_phys_layer/i_serial_link_physical_tx/ddr_rcv_clk_o_reg/Q}]
+create_generated_clock -name fslow_r0 -divide_by 8 \
+  -source [get_pins {u_soc/u_slink_remote/gen_phy_channels[0].i_slink_phys_layer/i_serial_link_physical_tx/clk_slow_reg/C}] \
+  [get_pins {u_soc/u_slink_remote/gen_phy_channels[0].i_slink_phys_layer/i_serial_link_physical_tx/clk_slow_reg/Q}]
+create_generated_clock -name fslow_r1 -divide_by 8 \
+  -source [get_pins {u_soc/u_slink_remote/gen_phy_channels[1].i_slink_phys_layer/i_serial_link_physical_tx/clk_slow_reg/C}] \
+  [get_pins {u_soc/u_slink_remote/gen_phy_channels[1].i_slink_phys_layer/i_serial_link_physical_tx/clk_slow_reg/Q}]
+
+set_clock_groups -asynchronous -name slink_cdc \
+  -group [get_clocks {sys_clk clk_sys clk_ref200}] \
+  -group [get_clocks clk_pll_i] \
+  -group [get_clocks {fwd_h0 fwd_h1 fslow_h0 fslow_h1}] \
+  -group [get_clocks {fwd_r0 fwd_r1 fslow_r0 fslow_r1}]
+
 # UART (PC <-> board FTDI FT2232, channel A).
 # Digilent master XDC / Arty A7 schematic: uart_txd_in = A9 (FTDI TX -> FPGA),
 # uart_rxd_out = D10 (FPGA -> FTDI RX).
