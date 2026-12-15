@@ -86,13 +86,25 @@ w 60053000 12345678     # poke: write 0x12345678 there
   scratch space starts at `0x6005_2980`. DDR peek/poke: `0x4000_0000+`.
 - Validated in simulation: poke + peek round-trip returns the written value.
 
-## FPGA build (Arty A7-35T)
+## FPGA build
+
+Two board targets, selected with `-tclargs` (arty is the default):
 
 ```
 cd fpga
-/home/leo/prj/2025.2/Vivado/bin/vivado -mode batch -source build.tcl -notrace
-# output: fpga/build/serial_test_arty.bit
+/home/leo/prj/2025.2/Vivado/bin/vivado -mode batch -source build.tcl -notrace                     # Arty A7-35T
+/home/leo/prj/2025.2/Vivado/bin/vivado -mode batch -source build.tcl -notrace -tclargs nexys4ddr  # Nexys4 DDR
+# outputs: fpga/build/serial_test_arty.bit / fpga/build/serial_test_n4ddr.bit
 ```
+
+Boards:
+- **Arty A7-35T** (`arty`) — xc7a35ticsg324-1L, DDR3 MT41K128M16 (256 MB),
+  UART A9/D10, reset C2, LEDs H5/J5/T9/T10.
+- **Nexys4 DDR** (`nexys4ddr`) — xc7a100tcsg324-1, DDR2 MT47H64M16 (128 MB),
+  UART C4/D4, reset C12, LEDs H17/K15/J13/N14. MIG config derived from
+  Digilent's own Nexys4DDR project (part/timings/pins), DDR2 pinout
+  cross-checked against LiteX; ~300 MHz memory clock, ~75 MHz `ui_clk`.
+  Same SoC, firmware and console on both boards.
 
 - `fpga/mig_a7_35t.prj` — MIG 7-series DDR3 project (MT41K128M16, 16-bit,
   4:1 PHY, native 128-bit AXI4 slave, Arty DDR3 pinout).

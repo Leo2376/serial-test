@@ -85,7 +85,10 @@ add_files -fileset constrs_1 "$script_dir/$xdc"
 # (CRITICAL WARNING Netlist 29-160, then Place 30-69 unplaced IOBUFs).
 # Add it unscoped to the top-level constraints as well: the top's ddr*_*
 # port names match the MIG's, so the pin locations apply directly.
-set xdc_mig [glob "$outdir/$proj.gen/sources_1/ip/$mig_mod/$mig_mod/user_design/constraints/$mig_mod.xdc"]
+set xdc_mig [lindex [glob -nocomplain \
+    "$outdir/$proj/$proj.gen/sources_1/ip/$mig_mod/$mig_mod/user_design/constraints/$mig_mod.xdc" \
+    "$outdir/$proj.gen/sources_1/ip/$mig_mod/$mig_mod/user_design/constraints/$mig_mod.xdc"] 0]
+if {$xdc_mig eq ""} { puts "MIG XDC not found"; exit 1 }
 add_files -fileset constrs_1 $xdc_mig
 set_property top $top [current_fileset]
 
