@@ -43,6 +43,18 @@ Reset vector: `0x6000_0000`. Interrupts: machine timer from CLINT, UART rx irq (
 
 - FreeRTOS heap (`ucHeap`, 64 KB, heap_4) and all task TCBs/stacks live at `0x4000_0000+`
   (`.freertos_heap` in DDR, cached through the dcache — write-through).
+- Kernel `.data`/`.bss` (incl. `pxCriticalNesting` at `0x6005_0000` — poke it
+  and the image dies) is in scratch BRAM `0x6005_0000–0x6005_1973`; the C
+  stack is `0x6005_1980–0x6005_297F`; free scratch from `0x6005_2980`.
+
+### UART console
+
+The image echoes UART RX and accepts `r <hexaddr>` / `w <hexaddr> <hexval>`
+peek/poke commands (see README). RX is interrupt-driven: the UART raises the
+machine-external interrupt while a byte is pending, and
+`freertos_risc_v_application_interrupt_handler` (overriding the port's
+spin-forever weak default — it hung the CPU on the first byte) drains RBR
+into a ring buffer that the console task consumes.
 - The bare-metal/FreeRTOS DDR test region sits at `0x4004_0000`, **past the 64 KB heap**:
   firmware must never overlap the test region with the heap (an earlier build placed the
   test loop at 0x4000_0000 and corrupted the TCBs, which surfaced as a load fault in

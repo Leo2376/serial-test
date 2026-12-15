@@ -67,6 +67,25 @@ heap at `0x4000_0000`. An earlier build placed the test region on top of the
 heap, which corrupted the TCBs and produced a deterministic load fault in
 `xTaskIncrementTick` — do not move the test region back into the heap area.
 
+## UART console (interactive)
+
+The FreeRTOS image runs a console on the UART (115200 8N1, same port as the
+banner). Typed characters are echoed; commands are CR/LF terminated:
+
+```
+r 60053000              # peek: print the 32-bit word at 0x60053000
+w 60053000 12345678     # poke: write 0x12345678 there
+```
+
+- RX is interrupt-driven: the UART machine-external IRQ drains RBR into a
+  small ring buffer (`freertos_risc_v_application_interrupt_handler`), the
+  console task consumes it.
+- Addresses are raw physical addresses — poking kernel data will crash the
+  image (it only recovers on reset). FreeRTOS `.data`/`.bss` occupies
+  `0x6005_0000–0x6005_1973`, the C stack `0x6005_1980–0x6005_297F`; free
+  scratch space starts at `0x6005_2980`. DDR peek/poke: `0x4000_0000+`.
+- Validated in simulation: poke + peek round-trip returns the written value.
+
 ## FPGA build (Arty A7-35T)
 
 ```
