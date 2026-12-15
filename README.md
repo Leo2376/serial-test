@@ -141,6 +141,27 @@ Boards:
   simulated). `clk100` also drives the MIG's internal PLL, which the MIG pins
   to the DDR3 PHY clock regions — routed on the clock backbone.
 
+## Hardware bring-up (Nexys4 DDR, validated on board)
+
+The bitstream is confirmed working on real hardware (Nexys4 DDR, programmed
+with openFPGALoader):
+
+- boot banner, `scheduler start`, `console ready` on UART (115200 8N1)
+- FreeRTOS ticks (`[tick N]`) via the CLINT timer interrupt
+- `[ddr round N err=00000000]` — DDR2 write/read rounds with zero errors
+  through the full path: CPU dcache → serial link #1 → 36-wire IF →
+  serial link #2 → AXI width converter → DDR2 MIG
+- interactive console: `w 40080000 deadc0de` then `r 40080000` → `deadc0de`
+  (real DDR2 poke/peek through the serial links)
+
+Hardware bugs fixed during bring-up (all invisible in the Verilator sim,
+which does not instantiate the board tops):
+
+1. MMCM feedback loop (`CLKFBOUT` → `CLKFBIN`) unconnected → never locked.
+2. Reset synchronizer inverted → CPU held in permanent reset after lock.
+3. MIG `sys_rst` is ACTIVE LOW; the top fed it `~cpu_resetn` — the MIG only
+   calibrated while the reset button was held.
+
 ## Dependencies
 
 - Verilator (simulation), RISC-V GNU toolchain (`riscv32`/`riscv64-unknown-elf-*`),
