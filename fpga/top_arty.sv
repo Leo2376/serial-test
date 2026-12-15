@@ -94,10 +94,11 @@ module top_arty
 
     // ------------------------------------------------------------------
     // AXI data width converter: 32-bit SoC AXI4 <-> 128-bit MIG native AXI4
-    // (both sides in the ui_clk domain; ID width 4 on both sides)
+    // (both sides in the ui_clk domain; slave-side ID width 4)
+    // Note: in this configuration the DWC has no master-side ID ports --
+    // it tracks outstanding transactions internally; the MIG sees ID 0.
     // ------------------------------------------------------------------
     logic [127:0] mig_rdata;
-    logic [3:0]   mig_awid, mig_arid, mig_bid, mig_rid;
     logic [31:0]  mig_awaddr, mig_araddr;
     logic [7:0]   mig_awlen, mig_arlen;
     logic [2:0]   mig_awsize, mig_arsize;
@@ -113,8 +114,8 @@ module top_arty
     logic [15:0]  mig_wstrb;
 
     axi_dwc u_dwc (
-        .aclk           (mig_ui_clk),
-        .aresetn        (~mig_ui_rst),
+        .s_axi_aclk     (mig_ui_clk),
+        .s_axi_aresetn  (~mig_ui_rst),
         .s_axi_awid     (ddr32_if.awid[3:0]),
         .s_axi_awaddr   (ddr32_if.awaddr),
         .s_axi_awlen    (ddr32_if.awlen),
@@ -154,7 +155,6 @@ module top_arty
         .s_axi_rlast    (ddr32_if.rlast),
         .s_axi_rvalid   (ddr32_if.rvalid),
         .s_axi_rready   (ddr32_if.rready),
-        .m_axi_awid     (mig_awid),
         .m_axi_awaddr   (mig_awaddr),
         .m_axi_awlen    (mig_awlen),
         .m_axi_awsize   (mig_awsize),
@@ -171,11 +171,9 @@ module top_arty
         .m_axi_wlast    (mig_wlast),
         .m_axi_wvalid   (mig_wvalid),
         .m_axi_wready   (mig_wready),
-        .m_axi_bid      (mig_bid),
         .m_axi_bresp    (mig_bresp),
         .m_axi_bvalid   (mig_bvalid),
         .m_axi_bready   (mig_bready),
-        .m_axi_arid     (mig_arid),
         .m_axi_araddr   (mig_araddr),
         .m_axi_arlen    (mig_arlen),
         .m_axi_arsize   (mig_arsize),
@@ -187,7 +185,6 @@ module top_arty
         .m_axi_arqos    (mig_arqos),
         .m_axi_arvalid  (mig_arvalid),
         .m_axi_arready  (mig_arready),
-        .m_axi_rid      (mig_rid),
         .m_axi_rdata    (mig_rdata),
         .m_axi_rresp    (mig_rresp),
         .m_axi_rlast    (mig_rlast),
@@ -228,7 +225,7 @@ module top_arty
         .init_calib_complete(calib_done),
 
         // 128-bit AXI4 from the width converter
-        .s_axi_awid     (mig_awid),
+        .s_axi_awid     (4'b0),
         .s_axi_awaddr   (mig_awaddr),
         .s_axi_awlen    (mig_awlen),
         .s_axi_awsize   (mig_awsize),
@@ -244,11 +241,11 @@ module top_arty
         .s_axi_wlast    (mig_wlast),
         .s_axi_wvalid   (mig_wvalid),
         .s_axi_wready   (mig_wready),
-        .s_axi_bid      (mig_bid),
+        .s_axi_bid      (),
         .s_axi_bresp    (mig_bresp),
         .s_axi_bvalid   (mig_bvalid),
         .s_axi_bready   (mig_bready),
-        .s_axi_arid     (mig_arid),
+        .s_axi_arid     (4'b0),
         .s_axi_araddr   (mig_araddr),
         .s_axi_arlen    (mig_arlen),
         .s_axi_arsize   (mig_arsize),
@@ -259,7 +256,7 @@ module top_arty
         .s_axi_arqos    (mig_arqos),
         .s_axi_arvalid  (mig_arvalid),
         .s_axi_arready  (mig_arready),
-        .s_axi_rid      (mig_rid),
+        .s_axi_rid      (),
         .s_axi_rdata    (mig_rdata),
         .s_axi_rresp    (mig_rresp),
         .s_axi_rlast    (mig_rlast),
