@@ -24,7 +24,11 @@ module uart_axi #(
 );
 
     localparam int BIT_CYCLES = CLK_HZ / BAUD;
-    localparam int N = $clog2(BIT_CYCLES);
+    // Wide enough for the RX initial half-bit offset (3*BIT_CYCLES/2 - 2),
+    // which does NOT fit in $clog2(BIT_CYCLES) bits: 9-bit truncation turned
+    // the 1.5-bit-time load into 0.3 bit, shifting every sample one bit early
+    // and making the stop-bit check fail (RX silently dead).
+    localparam int N = $clog2(3 * BIT_CYCLES / 2);
 
     // =================================================================
     // write channel: collect AW + W, produce single-cycle wr_pulse

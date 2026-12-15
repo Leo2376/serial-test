@@ -21,6 +21,40 @@ module tb_serial_test;
     logic uart_tx, uart_irq;
     logic uart_rx = 1'b1;
 
+    // ---- console test: inject UART RX at 115200 baud (50 MHz / 115200 = 434 cyc)
+    task automatic uart_send_byte(input logic [7:0] b);
+        uart_rx = 1'b0;                                  // start bit
+        for (int j = 0; j < 434; j++) @(posedge clk_sys);
+        for (int i = 0; i < 8; i++) begin
+            uart_rx = b[i];
+            for (int j = 0; j < 434; j++) @(posedge clk_sys);
+        end
+        uart_rx = 1'b1;                                  // stop bit
+        for (int j = 0; j < 434; j++) @(posedge clk_sys);
+    endtask
+
+    task automatic uart_send_str(input string s);
+        for (int i = 0; i < s.len(); i++) begin
+            uart_send_byte(s[i]);
+            // The console polls LSR every 2 ms and RBR holds one byte, so
+            // space the injected bytes wider than the poll interval.
+            #2_300_000;
+        end
+    endtask
+
+    initial begin
+        uart_rx = 1'b1;
+        wait(rst_n === 1'b1);
+        #10_000_000;                     // 10 ms: boot + scheduler up
+        $display("[TB] sending console test commands at %0t", $time);
+        // NOTE: 0x60050000+ is the FreeRTOS .data/.bss (pxCriticalNesting at
+        // 0x60050000!) and the C stack lives at 0x60051980-0x60052980; use a
+        // free scratch word above the stack for the poke test.
+        uart_send_str("w 60053000 12345678\r\n"); // poke free scratch
+        uart_send_str("r 60053000\r\n"); // peek scratch -> expect 12345678
+        $display("[TB] sent all commands at %0t", $time);
+    end
+
     axi_req_t  ddr_req;
     axi_resp_t ddr_rsp;
 
@@ -318,6 +352,7 @@ module tb_serial_test;
     localparam int BIT_NS = 8681; // 115200 baud @ ns
     logic [7:0] rx_shift = '0;
     int rx_count = 0;
+    string rx_text; // full UART TX stream, dumped at end
 
     task automatic uart_decode;
         forever begin
@@ -330,6 +365,7 @@ module tb_serial_test;
                 end
                 #(BIT_NS); // stop bit
                 $write("%c", rx_shift);
+                rx_text = {rx_text, string'(rx_shift)};
                 rx_count++;
             end
         end
@@ -346,19 +382,21 @@ module tb_serial_test;
         repeat (RstCycles) @(posedge clk_sys);
         rst_n = 1'b1;
         $display("[TB] reset released");
-        // let the firmware run; it prints boot banner + DDR test results
+        // let the firmware run; it prints boot banner + DDR test results,
+        // then the console test injects peek/poke commands and responses
 `ifdef PC_TRACE
-        #80_000_000; // 80 ms: FreeRTOS bring-up + ticks + ISR DDR test
+        #180_000_000; // 180 ms: bring-up + console test
 `else
-        #60_000_000; // 60 ms sim time
+        #160_000_000; // 160 ms: bring-up + console test
 `endif
         $display("\n[TB] done, %0d uart chars received", rx_count);
+        $display("[TB] === UART stream ===\n%s", rx_text);
         $finish;
     end
 
     // watchdog
     initial begin
-        #100_000_000;
+        #300_000_000;
         $display("[TB] watchdog timeout");
         $finish;
     end

@@ -10,6 +10,7 @@
 
 #define UART_BASE   0x60010000u
 #define UART_THR    (*(volatile uint32_t *)(UART_BASE + 0x00))
+#define UART_RBR    (*(volatile uint32_t *)(UART_BASE + 0x00))
 #define UART_LSR    (*(volatile uint32_t *)(UART_BASE + 0x08))
 
 #define DDR_TEST_BASE   0x40040000u   /* past the 64KB heap: TCBs/stacks live at 0x40000000+ */
@@ -139,6 +140,119 @@ void freertos_risc_v_application_exception_handler(void)
     for (;;) { __asm__ volatile ("wfi"); }
 }
 
+/* ---------------- UART RX: IRQ-driven ring buffer ----------------
+ * The UART raises the machine-external interrupt while a byte is pending.
+ * The port's trap handler calls this with context saved; drain RBR into a
+ * small ring (single producer = handler, single consumer = console task).
+ * Reading RBR deasserts the interrupt.
+ */
+#define RXBUF_SZ 64
+static volatile uint8_t  rxbuf[RXBUF_SZ];
+static volatile uint32_t rx_w = 0, rx_r = 0;
+
+void freertos_risc_v_application_interrupt_handler(void)
+{
+    uint32_t mcause;
+    __asm__ volatile ("csrr %0, mcause" : "=r"(mcause));
+    if (mcause == 0x8000000Bu) {                 /* machine external: UART rx */
+        while (UART_LSR & 0x01) {
+            uint32_t next = (rx_w + 1) % RXBUF_SZ;
+            if (next == rx_r) break;             /* ring full: drop byte */
+            rxbuf[rx_w] = (uint8_t)(UART_RBR & 0xff);
+            rx_w = next;
+        }
+    }
+}
+
+static int uart_getc(void)
+{
+    if (rx_r == rx_w) return -1;
+    uint8_t c = rxbuf[rx_r];
+    rx_r = (rx_r + 1) % RXBUF_SZ;
+    return c;
+}
+
+/* ---------------- interactive console ----------------
+ * Echoes received characters; commands (terminated by CR/LF):
+ *   r <hexaddr>            read 32-bit word
+ *   w <hexaddr> <hexval>   write 32-bit word
+ * Addresses are taken as-is: only poke mapped regions (DDR 0x4000_0000+,
+ * scratch 0x6005_0000+, UART/CLINT registers). A bad address traps.
+ */
+static int hexval(char c)
+{
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+
+static const char *parse_hex(const char *s, uint32_t *out)
+{
+    uint32_t v = 0;
+    int n = 0;
+    while (*s == ' ') s++;
+    while (hexval(*s) >= 0) {
+        v = (v << 4) | (uint32_t) hexval(*s++);
+        n++;
+    }
+    if (n == 0 || n > 8) return 0;
+    while (*s == ' ') s++;
+    *out = v;
+    return s;
+}
+
+static void console_task(void *arg)
+{
+    static char line[40];
+    int len = 0;
+    (void) arg;
+
+    uart_puts("console ready: r <hexaddr> | w <hexaddr> <hexval>\n");
+    uart_puts("> ");
+    for (;;) {
+        int ic = uart_getc();
+        if (ic < 0) { vTaskDelay(pdMS_TO_TICKS(2)); continue; }
+        char c = (char) ic;
+
+        if (c == '\r' || c == '\n') {
+            if (len == 0) continue;           /* ignore empty / CR-LF pairs */
+            uart_puts("\n");
+            line[len] = 0;
+
+            const char *p = line;
+            while (*p == ' ') p++;
+            uint32_t addr = 0, val = 0;
+            if (*p == 'r' && (p[1] == ' ' || p[1] == 0)) {
+                if ((p = parse_hex(p + 1, &addr)) != 0 && *p == 0) {
+                    uart_puthex(*(volatile uint32_t *) addr);
+                    uart_puts("\n");
+                } else {
+                    uart_puts("usage: r <hexaddr>\n");
+                }
+            } else if (*p == 'w' && (p[1] == ' ' || p[1] == 0)) {
+                if ((p = parse_hex(p + 1, &addr)) != 0 &&
+                    (p = parse_hex(p, &val)) != 0 && *p == 0) {
+                    *(volatile uint32_t *) addr = val;
+                    uart_puts("ok\n");
+                } else {
+                    uart_puts("usage: w <hexaddr> <hexval>\n");
+                }
+            } else {
+                uart_puts("?\n");
+            }
+
+            len = 0;
+            uart_puts("> ");
+        } else if (c == 0x08 || c == 0x7f) {
+            if (len) { len--; uart_puts("\b \b"); }
+        } else if (len < (int) sizeof(line) - 1 && c >= 0x20 && c < 0x7f) {
+            line[len++] = c;
+            uart_putc(c);
+        }
+    }
+}
+
 int main(void)
 {
     extern void freertos_risc_v_trap_handler(void);
@@ -146,6 +260,7 @@ int main(void)
     uart_puts("\nserial-test FreeRTOS boot\n");
     xTaskCreate(heartbeat_task, "hb", 256, NULL, 2, NULL);
     xTaskCreate(ddr_task, "ddr", 512, NULL, 1, NULL);
+    xTaskCreate(console_task, "con", 512, NULL, 2, NULL);
     uart_puts("scheduler start\n");
     vTaskStartScheduler();
     uart_puts("scheduler returned!\n");
