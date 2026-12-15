@@ -62,6 +62,20 @@ Reset vector: `0x6000_0000`. Interrupts: machine timer from CLINT, UART rx irq (
   `fpga/top_arty.sv` instantiates it as `axi_dwc`; no clock converter needed.
 - Reset: `clk_sys` reset synchronized from the PLL lock; `clk_link2` reset from
   the MIG's `ui_clk_sync_rst`.
+- **Measured build numbers:** with the 100 MHz board osc as `sys_clk_i`, the
+  MIG's internal PLL produces a 325 MHz memory clock → `ui_clk` = 81.25 MHz
+  (auto-derived; the 100 MHz input can't hit the 333.33/83.33 nominal exactly).
+  The top-level MMCM also produces the mandatory 200 MHz `clk_ref_i`
+  (1000 MHz VCO / 5). The `clk100` IOB and the MIG's PLL land in different
+  clock regions (the MIG XDC pins the PLL to the DDR3 PHY regions), so
+  `clk100` is routed on the clock backbone (`CLOCK_DEDICATED_ROUTE BACKBONE`).
+- **Memory macros:** boot ROM and 64 KB scratch RAM use registered (BRAM)
+  reads — async reads inferred ~17k LUTRAM cells and exceeded the A7-35T's
+  9600-cell budget; ROM wishbone ack is 2 cycles, AXI-Lite read 3 cycles.
+- **IF timing:** the back-to-back links' forwarded `ddr_rcv_clk`/`clk_slow`
+  (link clock ÷ 8 at the `tx_phy_clk_div` reset value) are declared as
+  generated clocks; each link is one asynchronous clock group. Final routed
+  timing: WNS +0.46 ns, zero failing endpoints.
 
 ## Simulation clocking
 

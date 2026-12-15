@@ -15,8 +15,8 @@ UART <--> bus <--> CVA5 CPU (8KB I$/D$) <--> bus <--> serial_link <--> serial_li
 |------|--------|
 | 1. RTL + Vivado TCL, memory map, submodules | **done** — see `docs/ARCHITECTURE.md` |
 | 2. FreeRTOS ROM image for the memory map | **done** — `fw/` (bare-metal) and `fw/frtos/` (FreeRTOS) |
-| 3. Simulation: UART boot + DDR peek/poke | **done** — Verilator flow, both goals pass |
-| 4. Vivado bitstream for Arty A7-35T | **in progress** — `fpga/` flow, MIG + width converter |
+| 3. Simulation: UART boot + DDR peek/poke | **done** — Verilator flow, both goals pass (97 UART chars) |
+| 4. Vivado bitstream for Arty A7-35T | **done** — `fpga/build/serial_test_arty.bit`, timing closed (WNS +0.46 ns) |
 
 ## Repository layout
 
@@ -82,7 +82,33 @@ cd fpga
   link clock and DDR AXI domain; an `axi_dwidth_converter` (32↔128) bridges the
   SoC's AXI to the MIG in the `ui_clk` domain.
 - `fpga/arty_a7_35t.xdc` — clock, UART, LED constraints (DDR3 pins come from
-  the MIG's generated constraints).
+  the MIG's generated constraints, applied unscoped at top level).
+
+### Bring-up notes (validated in the final build)
+
+- **DDR3 pins (Rev C verified).** All 48 DDR3 pins in `mig_a7_35t.prj` were
+  cross-checked against the Digilent master XDC, the Arty Rev C schematic and
+  LiteX's Arty platform; UART is A9/D10 and reset is C2 (CK_RST, active low).
+  The Rev C MIG config also matches Rev D/E boards.
+- **AXI width bridge.** The SoC's 32-bit AXI4 goes through an
+  `axi_dwidth_converter` (SI 32 / MI 128, ID width 4) in the `ui_clk` domain.
+  The generated wrapper has no master-side ID ports — it tracks outstanding
+  transactions internally; the MIG sees ID 0. The unused upper ID bits of the
+  SoC interface are tied off in `top_arty.sv`.
+- **BRAM, not LUTRAM.** The boot ROM and the 64 KB scratch RAM use registered
+  (synchronous) reads: with async reads they inferred ~17k LUTRAM cells and
+  blew the A7-35T's 9600-cell budget. Read latency is one cycle longer; the
+  handshakes are unchanged.
+- **Clock plan.** With a 100 MHz `sys_clk_i`, the MIG's internal PLL produces a
+  325 MHz memory clock → `ui_clk` = 81.25 MHz (auto-derived; slightly off the
+  333.33/83.33 nominal, functionally identical). 200 MHz `clk_ref` for the
+  iodelay ctrl comes from the same top-level MMCM (1000 MHz VCO / 5).
+- **Serial-link IF timing.** The forwarded `ddr_rcv_clk`/`clk_slow` toggle FFs
+  divide each link clock by the `tx_phy_clk_div` RDL reset value (0x8); they
+  are declared as generated clocks and each link instance is its own
+  asynchronous clock group (the CDC crossings are gray-CDC FIFOs, as
+  simulated). `clk100` also drives the MIG's internal PLL, which the MIG pins
+  to the DDR3 PHY clock regions — routed on the clock backbone.
 
 ## Dependencies
 
