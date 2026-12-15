@@ -52,7 +52,7 @@ the back-end of a memory controller chain. Runs on the Digilent **Arty A7-35T**
 │                                                                          │
 │  one round: fill 4KB pattern ─► slink#1 ─► IF ─► slink#2 ─► dwc ─► MIG   │
 │  ─► DDR; read back, compare ─► [ddr round N err=00000000]                │
-└────────────────────────────────────────────────────────────────────────  ┘
+└──────────────────────────────────────────────────────────────────────────┘
 ```
 
 
