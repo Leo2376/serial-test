@@ -1,13 +1,34 @@
 # Project-based flow: MIG IP + AXI width converter + synth + P&R + bitstream.
-# Run:  /home/leo/prj/2025.2/Vivado/bin/vivado -mode batch -source build.tcl -notrace
+# Run:  vivado -mode batch -source build.tcl -notrace [-tclargs <board>]
+#       board: arty (default, A7-35T DDR3) | nexys4ddr (A7-100T DDR2)
 set script_dir [file normalize [file dirname [info script]]]
 set repo       [file normalize "$script_dir/.."]
-set part       xc7a35ticsg324-1L
+set board      "arty"
+if {$argc >= 1} { set board [lindex $argv 0] }
+switch -exact -- $board {
+    arty {
+        set part      xc7a35ticsg324-1L
+        set top       top_arty
+        set xdc       arty_a7_35t.xdc
+        set mig_prj   mig_a7_35t.prj
+        set mig_mod   ddr3_mig
+        set proj      serial_test_arty
+    }
+    nexys4ddr {
+        set part      xc7a100tcsg324-1
+        set top       top_n4ddr
+        set xdc       nexys4ddr.xdc
+        set mig_prj   mig_n4ddr.prj
+        set mig_mod   ddr2_mig
+        set proj      serial_test_n4ddr
+    }
+    default { puts "unknown board '$board' (use arty|nexys4ddr)"; exit 1 }
+}
 set outdir     "$script_dir/build"
 file mkdir $outdir
 cd $script_dir
 
-create_project -force serial_test $outdir -part $part
+create_project -force $proj $outdir/$proj -part $part
 
 # ---- RTL sources -----------------------------------------------------
 set sim_list "$repo/sim/all_files.txt"
@@ -19,7 +40,7 @@ foreach f [split [string map {"\n" " "} $data] " "] {
     if {[file exists $f]} { lappend fl $f }
 }
 add_files -fileset sources_1 $fl
-add_files -fileset sources_1 "$script_dir/top_arty.sv"
+add_files -fileset sources_1 "$script_dir/$top.sv"
 # Boot ROM image: without this the $readmemh in rom_wb.sv fails silently
 # (Synth 8-4445) and the ROM ends up all-NOPs -> dead board.
 add_files -fileset sources_1 "$repo/fw/rom.hex"
@@ -27,9 +48,9 @@ add_files -fileset sources_1 "$repo/fw/rom.hex"
 # exist; point the ROM at the absolute image path via a define instead.
 set_property verilog_define [list ROM_HEX_FILE=\"$repo/fw/rom.hex\"] [current_fileset]
 # keep the manually ordered list (all_files.txt is dependency-ordered,
-# top_arty.sv added last); do NOT let Vivado re-sort/prune it
+# top added last); do NOT let Vivado re-sort/prune it
 set_property source_mgmt_mode DisplayOnly [current_project]
-set_property top top_arty [current_fileset]
+set_property top $top [current_fileset]
 
 # include dirs for packages that use `include "axi/typedef.svh" etc.
 set SL "$repo/serial_link"
@@ -41,12 +62,12 @@ set_property include_dirs [list \
     "$SL/.bender/git/checkouts/axi_stream-f735fbbf909d68c9/include" \
 ] [current_fileset]
 
-# ---- MIG 7-series DDR3 for Arty A7-35T (native 128-bit AXI4) ----------
-create_ip -name mig_7series -vendor xilinx.com -module_name ddr3_mig
+# ---- MIG 7-series (native 128-bit AXI4; DDR3 on arty, DDR2 on nexys4ddr)
+create_ip -name mig_7series -vendor xilinx.com -module_name $mig_mod
 set_property -dict [list \
-    CONFIG.XML_INPUT_FILE [file normalize "$script_dir/mig_a7_35t.prj"] \
-] [get_ips ddr3_mig]
-generate_target all [get_ips ddr3_mig]
+    CONFIG.XML_INPUT_FILE [file normalize "$script_dir/$mig_prj"] \
+] [get_ips $mig_mod]
+generate_target all [get_ips $mig_mod]
 
 # ---- AXI data width converter 32 (SoC) <-> 128 (MIG), ui_clk domain ---
 create_ip -name axi_dwidth_converter -vendor xilinx.com -module_name axi_dwc
@@ -58,15 +79,15 @@ set_property -dict [list \
 ] [get_ips axi_dwc]
 generate_target all [get_ips axi_dwc]
 
-add_files -fileset constrs_1 "$script_dir/arty_a7_35t.xdc"
+add_files -fileset constrs_1 "$script_dir/$xdc"
 # The MIG's own XDC is processed scoped to the IP cell, where get_ports
 # resolves to netlist pins and PACKAGE_PIN/IOSTANDARD cannot be set
 # (CRITICAL WARNING Netlist 29-160, then Place 30-69 unplaced IOBUFs).
-# Add it unscoped to the top-level constraints as well: the top's ddr3_*
+# Add it unscoped to the top-level constraints as well: the top's ddr*_*
 # port names match the MIG's, so the pin locations apply directly.
-set xdc_mig [glob "$outdir/serial_test.gen/sources_1/ip/ddr3_mig/ddr3_mig/user_design/constraints/ddr3_mig.xdc"]
+set xdc_mig [glob "$outdir/$proj.gen/sources_1/ip/$mig_mod/$mig_mod/user_design/constraints/$mig_mod.xdc"]
 add_files -fileset constrs_1 $xdc_mig
-set_property top top_arty [current_fileset]
+set_property top $top [current_fileset]
 
 # ---- synth + P&R + bitstream -----------------------------------------
 launch_runs synth_1 -jobs 4
@@ -80,5 +101,5 @@ set prog [get_property PROGRESS [get_runs impl_1]]
 puts "IMPL PROGRESS: $prog"
 if {$prog ne "100%"} { puts "IMPL FAILED"; exit 1 }
 
-file copy -force [glob "$outdir/serial_test.runs/impl_1/*.bit"] "$outdir/serial_test_arty.bit"
-puts "BUILD DONE: $outdir/serial_test_arty.bit"
+file copy -force [glob "$outdir/$proj.runs/impl_1/*.bit"] "$outdir/${proj}.bit"
+puts "BUILD DONE: $outdir/${proj}.bit"
