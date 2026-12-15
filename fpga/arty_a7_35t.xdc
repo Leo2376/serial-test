@@ -3,6 +3,10 @@
 
 set_property -dict {PACKAGE_PIN E3   IOSTANDARD LVCMOS33} [get_ports clk100]
 create_clock -period 10.000 -name sys_clk [get_ports clk100]
+# clk100 also drives the MIG's internal PLL, which the MIG XDC pins to the
+# DDR3 PHY clock regions (PHASER X1Y0..X1Y3) below the E3 IOB region; route
+# on the global clock backbone instead (Place 30-172).
+set_property CLOCK_DEDICATED_ROUTE BACKBONE [get_nets clk100_IBUF]
 
 # UART (PC <-> board FTDI FT2232, channel A).
 # Digilent master XDC / Arty A7 schematic: uart_txd_in = A9 (FTDI TX -> FPGA),
