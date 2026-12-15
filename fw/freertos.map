@@ -1,137 +1,137 @@
 
 Discarded input sections
 
- .text          0x00000000        0x0 /tmp/ccgFrQ57.o
- .data          0x00000000        0x0 /tmp/ccgFrQ57.o
- .bss           0x00000000        0x0 /tmp/ccgFrQ57.o
+ .text          0x00000000        0x0 /tmp/ccpWiR6Z.o
+ .data          0x00000000        0x0 /tmp/ccpWiR6Z.o
+ .bss           0x00000000        0x0 /tmp/ccpWiR6Z.o
  .text.vTaskEndScheduler
-                0x00000000       0x14 /tmp/ccgFrQ57.o
+                0x00000000       0x14 /tmp/ccpWiR6Z.o
  .text.xTaskGetTickCountFromISR
-                0x00000000        0xc /tmp/ccgFrQ57.o
+                0x00000000        0xc /tmp/ccpWiR6Z.o
  .text.uxTaskGetNumberOfTasks
-                0x00000000        0xc /tmp/ccgFrQ57.o
+                0x00000000        0xc /tmp/ccpWiR6Z.o
  .text.pcTaskGetName
-                0x00000000       0x4c /tmp/ccgFrQ57.o
+                0x00000000       0x4c /tmp/ccpWiR6Z.o
  .text.xTaskPeriodicDelay
-                0x00000000       0xf8 /tmp/ccgFrQ57.o
+                0x00000000       0xf8 /tmp/ccpWiR6Z.o
  .text.xTaskCatchUpTicks
-                0x00000000       0x78 /tmp/ccgFrQ57.o
+                0x00000000       0x78 /tmp/ccpWiR6Z.o
  .text.vTaskPlaceOnEventList
-                0x00000000       0x68 /tmp/ccgFrQ57.o
+                0x00000000       0x68 /tmp/ccpWiR6Z.o
  .text.vTaskPlaceOnUnorderedEventList
-                0x00000000       0xdc /tmp/ccgFrQ57.o
+                0x00000000       0xdc /tmp/ccpWiR6Z.o
  .text.xTaskRemoveFromEventList
-                0x00000000      0x150 /tmp/ccgFrQ57.o
+                0x00000000      0x150 /tmp/ccpWiR6Z.o
  .text.vTaskRemoveFromUnorderedEventList
-                0x00000000      0x14c /tmp/ccgFrQ57.o
+                0x00000000      0x14c /tmp/ccpWiR6Z.o
  .text.vTaskSetTimeOutState
-                0x00000000       0x70 /tmp/ccgFrQ57.o
+                0x00000000       0x70 /tmp/ccpWiR6Z.o
  .text.vTaskInternalSetTimeOutState
-                0x00000000       0x1c /tmp/ccgFrQ57.o
+                0x00000000       0x1c /tmp/ccpWiR6Z.o
  .text.xTaskCheckForTimeOut
-                0x00000000       0xec /tmp/ccgFrQ57.o
+                0x00000000       0xec /tmp/ccpWiR6Z.o
  .text.vTaskMissedYield
-                0x00000000       0x10 /tmp/ccgFrQ57.o
+                0x00000000       0x10 /tmp/ccpWiR6Z.o
  .text.xTaskPriorityInherit
-                0x00000000      0x120 /tmp/ccgFrQ57.o
+                0x00000000      0x120 /tmp/ccpWiR6Z.o
  .text.xTaskPriorityDisinherit
-                0x00000000      0x114 /tmp/ccgFrQ57.o
+                0x00000000      0x114 /tmp/ccpWiR6Z.o
  .text.vTaskPriorityDisinheritAfterTimeout
-                0x00000000      0x134 /tmp/ccgFrQ57.o
+                0x00000000      0x134 /tmp/ccpWiR6Z.o
  .text.uxTaskResetEventItemValue
-                0x00000000       0x2c /tmp/ccgFrQ57.o
+                0x00000000       0x2c /tmp/ccpWiR6Z.o
  .text.pvTaskIncrementMutexHeldCount
-                0x00000000       0x1c /tmp/ccgFrQ57.o
+                0x00000000       0x1c /tmp/ccpWiR6Z.o
  .text.ulTaskGenericNotifyTake
-                0x00000000      0x154 /tmp/ccgFrQ57.o
+                0x00000000      0x154 /tmp/ccpWiR6Z.o
  .text.xTaskGenericNotifyWait
-                0x00000000      0x1b4 /tmp/ccgFrQ57.o
+                0x00000000      0x1b4 /tmp/ccpWiR6Z.o
  .text.xTaskGenericNotify
-                0x00000000      0x244 /tmp/ccgFrQ57.o
+                0x00000000      0x244 /tmp/ccpWiR6Z.o
  .rodata.xTaskGenericNotify
-                0x00000000       0x14 /tmp/ccgFrQ57.o
+                0x00000000       0x14 /tmp/ccpWiR6Z.o
  .text.xTaskGenericNotifyFromISR
-                0x00000000      0x270 /tmp/ccgFrQ57.o
+                0x00000000      0x270 /tmp/ccpWiR6Z.o
  .rodata.xTaskGenericNotifyFromISR
-                0x00000000       0x14 /tmp/ccgFrQ57.o
+                0x00000000       0x14 /tmp/ccpWiR6Z.o
  .text.vTaskGenericNotifyGiveFromISR
-                0x00000000      0x1a0 /tmp/ccgFrQ57.o
+                0x00000000      0x1a0 /tmp/ccpWiR6Z.o
  .text.xTaskGenericNotifyStateClear
-                0x00000000       0xac /tmp/ccgFrQ57.o
+                0x00000000       0xac /tmp/ccpWiR6Z.o
  .text.ulTaskGenericNotifyValueClear
-                0x00000000       0xc0 /tmp/ccgFrQ57.o
+                0x00000000       0xc0 /tmp/ccpWiR6Z.o
  .text.vTaskResetState
-                0x00000000       0x5c /tmp/ccgFrQ57.o
- .comment       0x00000000       0x23 /tmp/ccgFrQ57.o
+                0x00000000       0x5c /tmp/ccpWiR6Z.o
+ .comment       0x00000000       0x23 /tmp/ccpWiR6Z.o
  .riscv.attributes
-                0x00000000       0x37 /tmp/ccgFrQ57.o
- .text          0x00000000        0x0 /tmp/ccYq6InO.o
- .data          0x00000000        0x0 /tmp/ccYq6InO.o
- .bss           0x00000000        0x0 /tmp/ccYq6InO.o
+                0x00000000       0x37 /tmp/ccpWiR6Z.o
+ .text          0x00000000        0x0 /tmp/ccayGDpA.o
+ .data          0x00000000        0x0 /tmp/ccayGDpA.o
+ .bss           0x00000000        0x0 /tmp/ccayGDpA.o
  .text.vListInsertEnd
-                0x00000000       0x2c /tmp/ccYq6InO.o
- .comment       0x00000000       0x23 /tmp/ccYq6InO.o
+                0x00000000       0x2c /tmp/ccayGDpA.o
+ .comment       0x00000000       0x23 /tmp/ccayGDpA.o
  .riscv.attributes
-                0x00000000       0x33 /tmp/ccYq6InO.o
- .text          0x00000000        0x0 /tmp/ccoXOoqP.o
- .data          0x00000000        0x0 /tmp/ccoXOoqP.o
- .bss           0x00000000        0x0 /tmp/ccoXOoqP.o
+                0x00000000       0x33 /tmp/ccayGDpA.o
+ .text          0x00000000        0x0 /tmp/ccaU2GuU.o
+ .data          0x00000000        0x0 /tmp/ccaU2GuU.o
+ .bss           0x00000000        0x0 /tmp/ccaU2GuU.o
  .text.vPortEndScheduler
-                0x00000000        0x4 /tmp/ccoXOoqP.o
- .comment       0x00000000       0x23 /tmp/ccoXOoqP.o
+                0x00000000        0x4 /tmp/ccaU2GuU.o
+ .comment       0x00000000       0x23 /tmp/ccaU2GuU.o
  .riscv.attributes
-                0x00000000       0x37 /tmp/ccoXOoqP.o
- .text          0x00000000        0x0 /tmp/ccoB3SHw.o
- .data          0x00000000        0x0 /tmp/ccoB3SHw.o
- .bss           0x00000000        0x0 /tmp/ccoB3SHw.o
+                0x00000000       0x37 /tmp/ccaU2GuU.o
+ .text          0x00000000        0x0 /tmp/ccHD86y8.o
+ .data          0x00000000        0x0 /tmp/ccHD86y8.o
+ .bss           0x00000000        0x0 /tmp/ccHD86y8.o
  .text.xPortGetFreeHeapSize
-                0x00000000        0xc /tmp/ccoB3SHw.o
+                0x00000000        0xc /tmp/ccHD86y8.o
  .text.xPortGetMinimumEverFreeHeapSize
-                0x00000000        0xc /tmp/ccoB3SHw.o
+                0x00000000        0xc /tmp/ccHD86y8.o
  .text.xPortResetHeapMinimumEverFreeHeapSize
-                0x00000000       0x14 /tmp/ccoB3SHw.o
+                0x00000000       0x14 /tmp/ccHD86y8.o
  .text.vPortInitialiseBlocks
-                0x00000000        0x4 /tmp/ccoB3SHw.o
+                0x00000000        0x4 /tmp/ccHD86y8.o
  .text.pvPortCalloc
-                0x00000000       0x5c /tmp/ccoB3SHw.o
+                0x00000000       0x5c /tmp/ccHD86y8.o
  .text.vPortGetHeapStats
-                0x00000000       0xf4 /tmp/ccoB3SHw.o
+                0x00000000       0xf4 /tmp/ccHD86y8.o
  .text.vPortHeapResetState
-                0x00000000       0x2c /tmp/ccoB3SHw.o
- .comment       0x00000000       0x23 /tmp/ccoB3SHw.o
+                0x00000000       0x2c /tmp/ccHD86y8.o
+ .comment       0x00000000       0x23 /tmp/ccHD86y8.o
  .riscv.attributes
-                0x00000000       0x37 /tmp/ccoB3SHw.o
- .text          0x00000000        0x0 /tmp/ccVEFJRo.o
- .data          0x00000000        0x0 /tmp/ccVEFJRo.o
- .bss           0x00000000        0x0 /tmp/ccVEFJRo.o
- .comment       0x00000000       0x23 /tmp/ccVEFJRo.o
+                0x00000000       0x37 /tmp/ccHD86y8.o
+ .text          0x00000000        0x0 /tmp/ccMdKA9f.o
+ .data          0x00000000        0x0 /tmp/ccMdKA9f.o
+ .bss           0x00000000        0x0 /tmp/ccMdKA9f.o
+ .comment       0x00000000       0x23 /tmp/ccMdKA9f.o
  .riscv.attributes
-                0x00000000       0x37 /tmp/ccVEFJRo.o
- .text          0x00000000        0x0 /tmp/ccfqibaF.o
- .data          0x00000000        0x0 /tmp/ccfqibaF.o
- .bss           0x00000000        0x0 /tmp/ccfqibaF.o
- .text.memcpy   0x00000000       0x24 /tmp/ccfqibaF.o
- .text.memmove  0x00000000       0x54 /tmp/ccfqibaF.o
- .text.memcmp   0x00000000       0x30 /tmp/ccfqibaF.o
- .text.strlen   0x00000000       0x20 /tmp/ccfqibaF.o
- .comment       0x00000000       0x23 /tmp/ccfqibaF.o
+                0x00000000       0x37 /tmp/ccMdKA9f.o
+ .text          0x00000000        0x0 /tmp/ccDqnddv.o
+ .data          0x00000000        0x0 /tmp/ccDqnddv.o
+ .bss           0x00000000        0x0 /tmp/ccDqnddv.o
+ .text.memcpy   0x00000000       0x24 /tmp/ccDqnddv.o
+ .text.memmove  0x00000000       0x54 /tmp/ccDqnddv.o
+ .text.memcmp   0x00000000       0x30 /tmp/ccDqnddv.o
+ .text.strlen   0x00000000       0x20 /tmp/ccDqnddv.o
+ .comment       0x00000000       0x23 /tmp/ccDqnddv.o
  .riscv.attributes
-                0x00000000       0x33 /tmp/ccfqibaF.o
- .text          0x00000000        0x0 /tmp/cccvLPp6.o
- .data          0x00000000        0x0 /tmp/cccvLPp6.o
- .bss           0x00000000        0x0 /tmp/cccvLPp6.o
+                0x00000000       0x33 /tmp/ccDqnddv.o
+ .text          0x00000000        0x0 /tmp/cc9jIErJ.o
+ .data          0x00000000        0x0 /tmp/cc9jIErJ.o
+ .bss           0x00000000        0x0 /tmp/cc9jIErJ.o
  .riscv.attributes
-                0x00000000       0x35 /tmp/cccvLPp6.o
- .data          0x00000000        0x0 /tmp/cc5Fcp6T.o
- .bss           0x00000000        0x0 /tmp/cc5Fcp6T.o
+                0x00000000       0x35 /tmp/cc9jIErJ.o
+ .data          0x00000000        0x0 /tmp/ccdZ0vI7.o
+ .bss           0x00000000        0x0 /tmp/ccdZ0vI7.o
  .text.freertos_risc_v_exception_handler
-                0x00000000      0x20c /tmp/cc5Fcp6T.o
+                0x00000000      0x20c /tmp/ccdZ0vI7.o
  .text.freertos_risc_v_interrupt_handler
-                0x00000000      0x154 /tmp/cc5Fcp6T.o
+                0x00000000      0x154 /tmp/ccdZ0vI7.o
  .text.freertos_risc_v_mtimer_interrupt_handler
-                0x00000000      0x1a4 /tmp/cc5Fcp6T.o
+                0x00000000      0x1a4 /tmp/ccdZ0vI7.o
  .riscv.attributes
-                0x00000000       0x35 /tmp/cc5Fcp6T.o
+                0x00000000       0x35 /tmp/ccdZ0vI7.o
 
 Memory Configuration
 
@@ -143,267 +143,279 @@ DDR              0x40000000         0x10000000         xrw
 
 Linker script and memory map
 
-LOAD /tmp/ccgFrQ57.o
-LOAD /tmp/ccYq6InO.o
-LOAD /tmp/ccoXOoqP.o
-LOAD /tmp/ccoB3SHw.o
-LOAD /tmp/ccVEFJRo.o
-LOAD /tmp/ccfqibaF.o
-LOAD /tmp/cccvLPp6.o
-LOAD /tmp/cc5Fcp6T.o
+LOAD /tmp/ccpWiR6Z.o
+LOAD /tmp/ccayGDpA.o
+LOAD /tmp/ccaU2GuU.o
+LOAD /tmp/ccHD86y8.o
+LOAD /tmp/ccMdKA9f.o
+LOAD /tmp/ccDqnddv.o
+LOAD /tmp/cc9jIErJ.o
+LOAD /tmp/ccdZ0vI7.o
 
-.text           0x60000000     0x1a20
+.text           0x60000000     0x1d9c
  *(.text.start)
- .text.start    0x60000000       0x6c /tmp/cccvLPp6.o
+ .text.start    0x60000000       0x6c /tmp/cc9jIErJ.o
                 0x60000000                _start
                 0x60000060                _trap_vector
  *(.text .text.*)
  .text.prvIdleTask
-                0x6000006c       0x20 /tmp/ccgFrQ57.o
+                0x6000006c       0x20 /tmp/ccpWiR6Z.o
  .text.prvResetNextTaskUnblockTime
-                0x6000008c       0x38 /tmp/ccgFrQ57.o
+                0x6000008c       0x38 /tmp/ccpWiR6Z.o
  .text.prvAddCurrentTaskToDelayedList.isra.0
-                0x600000c4       0xc4 /tmp/ccgFrQ57.o
+                0x600000c4       0xc4 /tmp/ccpWiR6Z.o
  .text.xTaskCreate
-                0x60000188      0x2fc /tmp/ccgFrQ57.o
+                0x60000188      0x2fc /tmp/ccpWiR6Z.o
                 0x60000188                xTaskCreate
  .text.vTaskStartScheduler
-                0x60000484       0xb4 /tmp/ccgFrQ57.o
+                0x60000484       0xb4 /tmp/ccpWiR6Z.o
                 0x60000484                vTaskStartScheduler
  .text.vTaskSuspendAll
-                0x60000538       0x18 /tmp/ccgFrQ57.o
+                0x60000538       0x18 /tmp/ccpWiR6Z.o
                 0x60000538                vTaskSuspendAll
  .text.xTaskGetTickCount
-                0x60000550        0xc /tmp/ccgFrQ57.o
+                0x60000550        0xc /tmp/ccpWiR6Z.o
                 0x60000550                xTaskGetTickCount
  .text.xTaskIncrementTick
-                0x6000055c      0x220 /tmp/ccgFrQ57.o
+                0x6000055c      0x220 /tmp/ccpWiR6Z.o
                 0x6000055c                xTaskIncrementTick
  .text.xTaskResumeAll
-                0x6000077c      0x200 /tmp/ccgFrQ57.o
+                0x6000077c      0x200 /tmp/ccpWiR6Z.o
                 0x6000077c                xTaskResumeAll
  .text.xTaskDelayUntil
-                0x6000097c       0xdc /tmp/ccgFrQ57.o
+                0x6000097c       0xdc /tmp/ccpWiR6Z.o
                 0x6000097c                xTaskDelayUntil
  .text.vTaskDelay
-                0x60000a58       0x68 /tmp/ccgFrQ57.o
+                0x60000a58       0x68 /tmp/ccpWiR6Z.o
                 0x60000a58                vTaskDelay
  .text.vTaskSwitchContext
-                0x60000ac0      0x144 /tmp/ccgFrQ57.o
+                0x60000ac0      0x144 /tmp/ccpWiR6Z.o
                 0x60000ac0                vTaskSwitchContext
  .text.vListInitialise
-                0x60000c04       0x20 /tmp/ccYq6InO.o
+                0x60000c04       0x20 /tmp/ccayGDpA.o
                 0x60000c04                vListInitialise
  .text.vListInitialiseItem
-                0x60000c24        0x8 /tmp/ccYq6InO.o
+                0x60000c24        0x8 /tmp/ccayGDpA.o
                 0x60000c24                vListInitialiseItem
  .text.vListInsert
-                0x60000c2c       0x50 /tmp/ccYq6InO.o
+                0x60000c2c       0x50 /tmp/ccayGDpA.o
                 0x60000c2c                vListInsert
  .text.uxListRemove
-                0x60000c7c       0x34 /tmp/ccYq6InO.o
+                0x60000c7c       0x34 /tmp/ccayGDpA.o
                 0x60000c7c                uxListRemove
  .text.vPortSetupTimerInterrupt
-                0x60000cb0       0x8c /tmp/ccoXOoqP.o
+                0x60000cb0       0x8c /tmp/ccaU2GuU.o
                 0x60000cb0                vPortSetupTimerInterrupt
  .text.xPortStartScheduler
-                0x60000d3c       0x44 /tmp/ccoXOoqP.o
+                0x60000d3c       0x44 /tmp/ccaU2GuU.o
                 0x60000d3c                xPortStartScheduler
  .text.pvPortMalloc
-                0x60000d80      0x2b0 /tmp/ccoB3SHw.o
+                0x60000d80      0x2b0 /tmp/ccHD86y8.o
                 0x60000d80                pvPortMalloc
  .text.vPortFree
-                0x60001030      0x198 /tmp/ccoB3SHw.o
+                0x60001030      0x198 /tmp/ccHD86y8.o
                 0x60001030                vPortFree
+ .text.parse_hex.constprop.0
+                0x600011c8       0xa4 /tmp/ccMdKA9f.o
  .text.uart_putc
-                0x600011c8       0x20 /tmp/ccVEFJRo.o
-                0x600011c8                uart_putc
+                0x6000126c       0x20 /tmp/ccMdKA9f.o
+                0x6000126c                uart_putc
  .text.uart_puthex
-                0x600011e8       0x64 /tmp/ccVEFJRo.o
+                0x6000128c       0x64 /tmp/ccMdKA9f.o
  .text.uart_puts
-                0x6000124c       0x50 /tmp/ccVEFJRo.o
-                0x6000124c                uart_puts
+                0x600012f0       0x50 /tmp/ccMdKA9f.o
+                0x600012f0                uart_puts
  .text.vAssertCalled
-                0x6000129c       0x1c /tmp/ccVEFJRo.o
-                0x6000129c                vAssertCalled
+                0x60001340       0x1c /tmp/ccMdKA9f.o
+                0x60001340                vAssertCalled
  .text.vApplicationMallocFailedHook
-                0x600012b8       0x1c /tmp/ccVEFJRo.o
-                0x600012b8                vApplicationMallocFailedHook
+                0x6000135c       0x1c /tmp/ccMdKA9f.o
+                0x6000135c                vApplicationMallocFailedHook
  .text.vApplicationStackOverflowHook
-                0x600012d4       0x38 /tmp/ccVEFJRo.o
-                0x600012d4                vApplicationStackOverflowHook
+                0x60001378       0x38 /tmp/ccMdKA9f.o
+                0x60001378                vApplicationStackOverflowHook
+ .text.console_task
+                0x600013b0      0x210 /tmp/ccMdKA9f.o
  .text.ddr_task
-                0x6000130c       0xf8 /tmp/ccVEFJRo.o
+                0x600015c0       0xf8 /tmp/ccMdKA9f.o
  .text.heartbeat_task
-                0x60001404       0x64 /tmp/ccVEFJRo.o
+                0x600016b8       0x64 /tmp/ccMdKA9f.o
  .text.freertos_risc_v_application_exception_handler
-                0x60001468       0x70 /tmp/ccVEFJRo.o
-                0x60001468                freertos_risc_v_application_exception_handler
+                0x6000171c       0x70 /tmp/ccMdKA9f.o
+                0x6000171c                freertos_risc_v_application_exception_handler
+ .text.freertos_risc_v_application_interrupt_handler
+                0x6000178c       0x74 /tmp/ccMdKA9f.o
+                0x6000178c                freertos_risc_v_application_interrupt_handler
  .text.startup.main
-                0x600014d8       0x88 /tmp/ccVEFJRo.o
-                0x600014d8                main
- .text.memset   0x60001560       0x1c /tmp/ccfqibaF.o
-                0x60001560                memset
- .text          0x6000157c      0x120 /tmp/cc5Fcp6T.o
-                0x6000157c                pxPortInitialiseStack
-                0x600015dc                xPortStartFirstTask
-                0x6000168c                freertos_risc_v_application_interrupt_handler
- *fill*         0x6000169c       0x64 
+                0x60001800       0xac /tmp/ccMdKA9f.o
+                0x60001800                main
+ .text.memset   0x600018ac       0x1c /tmp/ccDqnddv.o
+                0x600018ac                memset
+ .text          0x600018c8      0x120 /tmp/ccdZ0vI7.o
+                0x600018c8                pxPortInitialiseStack
+                0x60001928                xPortStartFirstTask
+ *fill*         0x600019e8       0x18 
  .text.freertos_risc_v_trap_handler
-                0x60001700      0x1f0 /tmp/cc5Fcp6T.o
-                0x60001700                freertos_risc_v_trap_handler
-                0x600018f0                        . = ALIGN (0x4)
+                0x60001a00      0x1f0 /tmp/ccdZ0vI7.o
+                0x60001a00                freertos_risc_v_trap_handler
+                0x60001bf0                        . = ALIGN (0x4)
  *(.rodata .rodata.*)
  .rodata.xTaskCreate.str1.4
-                0x600018f0      0x119 /tmp/ccgFrQ57.o
+                0x60001bf0      0x195 /tmp/ccpWiR6Z.o
                                  0x1b (size before relaxing)
  .rodata.vTaskStartScheduler.str1.4
-                0x60001a09        0x5 /tmp/ccgFrQ57.o
+                0x60001d85        0x5 /tmp/ccpWiR6Z.o
  .rodata.pvPortMalloc.str1.4
-                0x60001a09       0x2d /tmp/ccoB3SHw.o
+                0x60001d85       0x2d /tmp/ccHD86y8.o
  .rodata.vAssertCalled.str1.4
-                0x60001a09        0xa /tmp/ccVEFJRo.o
+                0x60001d85        0xa /tmp/ccMdKA9f.o
  .rodata.vApplicationMallocFailedHook.str1.4
-                0x60001a09        0xe /tmp/ccVEFJRo.o
+                0x60001d85        0xe /tmp/ccMdKA9f.o
  .rodata.vApplicationStackOverflowHook.str1.4
-                0x60001a09       0x12 /tmp/ccVEFJRo.o
+                0x60001d85       0x12 /tmp/ccMdKA9f.o
+ .rodata.console_task.str1.4
+                0x60001d85       0x78 /tmp/ccMdKA9f.o
  .rodata.ddr_task.str1.4
-                0x60001a09       0x27 /tmp/ccVEFJRo.o
+                0x60001d85       0x27 /tmp/ccMdKA9f.o
  .rodata.heartbeat_task.str1.4
-                0x60001a09        0x7 /tmp/ccVEFJRo.o
+                0x60001d85        0x7 /tmp/ccMdKA9f.o
  .rodata.freertos_risc_v_application_exception_handler.str1.4
-                0x60001a09       0x1b /tmp/ccVEFJRo.o
+                0x60001d85       0x1b /tmp/ccMdKA9f.o
  .rodata.main.str1.4
-                0x60001a09       0x4d /tmp/ccVEFJRo.o
- *fill*         0x60001a09        0x3 
- .rodata.h.1    0x60001a0c       0x11 /tmp/ccVEFJRo.o
-                0x60001a20                        . = ALIGN (0x4)
- *fill*         0x60001a1d        0x3 
+                0x60001d85       0x51 /tmp/ccMdKA9f.o
+ *fill*         0x60001d85        0x3 
+ .rodata.h.2    0x60001d88       0x11 /tmp/ccMdKA9f.o
+                0x60001d9c                        . = ALIGN (0x4)
+ *fill*         0x60001d99        0x3 
 
 .srodata.uxTopUsedPriority
-                0x60001a20        0x4
+                0x60001d9c        0x4
  .srodata.uxTopUsedPriority
-                0x60001a20        0x4 /tmp/ccgFrQ57.o
+                0x60001d9c        0x4 /tmp/ccpWiR6Z.o
 
 .srodata.uxTimerIncrementsForOneTick
-                0x60001a24        0x4
+                0x60001da0        0x4
  .srodata.uxTimerIncrementsForOneTick
-                0x60001a24        0x4 /tmp/ccoXOoqP.o
-                0x60001a24                uxTimerIncrementsForOneTick
+                0x60001da0        0x4 /tmp/ccaU2GuU.o
+                0x60001da0                uxTimerIncrementsForOneTick
 
 .srodata.xISRStackTop
-                0x60001a28        0x4
+                0x60001da4        0x4
  .srodata.xISRStackTop
-                0x60001a28        0x4 /tmp/ccoXOoqP.o
-                0x60001a28                xISRStackTop
+                0x60001da4        0x4 /tmp/ccaU2GuU.o
+                0x60001da4                xISRStackTop
 
-.rela.dyn       0x60001a2c        0x0
+.rela.dyn       0x60001da8        0x0
  .rela.text.start
-                0x60001a2c        0x0 /tmp/ccgFrQ57.o
+                0x60001da8        0x0 /tmp/ccpWiR6Z.o
 
-.data           0x60050000       0x10 load address 0x60001a2c
+.data           0x60050000       0x10 load address 0x60001da8
                 0x60050000                        . = ALIGN (0x4)
                 0x60050000                        __data_start = .
  *(.data .data.*)
  *(.sdata .sdata.*)
  .sdata.pxCriticalNesting
-                0x60050000        0x4 /tmp/ccoXOoqP.o
+                0x60050000        0x4 /tmp/ccaU2GuU.o
                 0x60050000                pxCriticalNesting
  .sdata.xCriticalNesting
-                0x60050004        0x4 /tmp/ccoXOoqP.o
+                0x60050004        0x4 /tmp/ccaU2GuU.o
                 0x60050004                xCriticalNesting
  .sdata.pullNextTime
-                0x60050008        0x4 /tmp/ccoXOoqP.o
+                0x60050008        0x4 /tmp/ccaU2GuU.o
                 0x60050008                pullNextTime
  .sdata.rng_state
-                0x6005000c        0x4 /tmp/ccVEFJRo.o
+                0x6005000c        0x4 /tmp/ccMdKA9f.o
                 0x60050010                        . = ALIGN (0x4)
                 0x60050010                        __data_end = .
-                0x60001a2c                        __data_load_start = LOADADDR (.data)
+                0x60001da8                        __data_load_start = LOADADDR (.data)
 
-.bss            0x60050010     0x18f4 load address 0x60001a3c
+.bss            0x60050010     0x1964 load address 0x60001db8
                 0x60050010                        . = ALIGN (0x4)
                 0x60050010                        __bss_start = .
  *(.bss .bss.*)
  .bss.xPendingReadyList
-                0x60050010       0x14 /tmp/ccgFrQ57.o
+                0x60050010       0x14 /tmp/ccpWiR6Z.o
  .bss.xDelayedTaskList2
-                0x60050024       0x14 /tmp/ccgFrQ57.o
+                0x60050024       0x14 /tmp/ccpWiR6Z.o
  .bss.xDelayedTaskList1
-                0x60050038       0x14 /tmp/ccgFrQ57.o
+                0x60050038       0x14 /tmp/ccpWiR6Z.o
  .bss.pxReadyTasksLists
-                0x6005004c       0x50 /tmp/ccgFrQ57.o
+                0x6005004c       0x50 /tmp/ccpWiR6Z.o
  *fill*         0x6005009c        0x4 
  .bss.xISRStack
-                0x600500a0      0x800 /tmp/ccoXOoqP.o
- .bss.expect.0  0x600508a0     0x1000 /tmp/ccVEFJRo.o
+                0x600500a0      0x800 /tmp/ccaU2GuU.o
+ .bss.expect.0  0x600508a0     0x1000 /tmp/ccMdKA9f.o
+ .bss.line.1    0x600518a0       0x28 /tmp/ccMdKA9f.o
+ .bss.rxbuf     0x600518c8       0x40 /tmp/ccMdKA9f.o
  *(.sbss .sbss.*)
  .sbss.uxSchedulerSuspended
-                0x600518a0        0x4 /tmp/ccgFrQ57.o
+                0x60051908        0x4 /tmp/ccpWiR6Z.o
  .sbss.xIdleTaskHandles
-                0x600518a4        0x4 /tmp/ccgFrQ57.o
+                0x6005190c        0x4 /tmp/ccpWiR6Z.o
  .sbss.xNextTaskUnblockTime
-                0x600518a8        0x4 /tmp/ccgFrQ57.o
+                0x60051910        0x4 /tmp/ccpWiR6Z.o
  .sbss.uxTaskNumber
-                0x600518ac        0x4 /tmp/ccgFrQ57.o
+                0x60051914        0x4 /tmp/ccpWiR6Z.o
  .sbss.xNumOfOverflows
-                0x600518b0        0x4 /tmp/ccgFrQ57.o
+                0x60051918        0x4 /tmp/ccpWiR6Z.o
  .sbss.xYieldPendings
-                0x600518b4        0x4 /tmp/ccgFrQ57.o
+                0x6005191c        0x4 /tmp/ccpWiR6Z.o
  .sbss.xPendedTicks
-                0x600518b8        0x4 /tmp/ccgFrQ57.o
+                0x60051920        0x4 /tmp/ccpWiR6Z.o
  .sbss.xSchedulerRunning
-                0x600518bc        0x4 /tmp/ccgFrQ57.o
+                0x60051924        0x4 /tmp/ccpWiR6Z.o
  .sbss.uxTopReadyPriority
-                0x600518c0        0x4 /tmp/ccgFrQ57.o
+                0x60051928        0x4 /tmp/ccpWiR6Z.o
  .sbss.xTickCount
-                0x600518c4        0x4 /tmp/ccgFrQ57.o
+                0x6005192c        0x4 /tmp/ccpWiR6Z.o
  .sbss.uxCurrentNumberOfTasks
-                0x600518c8        0x4 /tmp/ccgFrQ57.o
+                0x60051930        0x4 /tmp/ccpWiR6Z.o
  .sbss.pxOverflowDelayedTaskList
-                0x600518cc        0x4 /tmp/ccgFrQ57.o
+                0x60051934        0x4 /tmp/ccpWiR6Z.o
  .sbss.pxDelayedTaskList
-                0x600518d0        0x4 /tmp/ccgFrQ57.o
+                0x60051938        0x4 /tmp/ccpWiR6Z.o
  .sbss.pxCurrentTCB
-                0x600518d4        0x4 /tmp/ccgFrQ57.o
-                0x600518d4                pxCurrentTCB
+                0x6005193c        0x4 /tmp/ccpWiR6Z.o
+                0x6005193c                pxCurrentTCB
  .sbss.xTaskReturnAddress
-                0x600518d8        0x4 /tmp/ccoXOoqP.o
-                0x600518d8                xTaskReturnAddress
+                0x60051940        0x4 /tmp/ccaU2GuU.o
+                0x60051940                xTaskReturnAddress
  .sbss.pullMachineTimerCompareRegister
-                0x600518dc        0x4 /tmp/ccoXOoqP.o
-                0x600518dc                pullMachineTimerCompareRegister
+                0x60051944        0x4 /tmp/ccaU2GuU.o
+                0x60051944                pullMachineTimerCompareRegister
  .sbss.ullNextTime
-                0x600518e0        0x8 /tmp/ccoXOoqP.o
-                0x600518e0                ullNextTime
+                0x60051948        0x8 /tmp/ccaU2GuU.o
+                0x60051948                ullNextTime
  .sbss.xNumberOfSuccessfulFrees
-                0x600518e8        0x4 /tmp/ccoB3SHw.o
+                0x60051950        0x4 /tmp/ccHD86y8.o
  .sbss.xNumberOfSuccessfulAllocations
-                0x600518ec        0x4 /tmp/ccoB3SHw.o
+                0x60051954        0x4 /tmp/ccHD86y8.o
  .sbss.xMinimumEverFreeBytesRemaining
-                0x600518f0        0x4 /tmp/ccoB3SHw.o
+                0x60051958        0x4 /tmp/ccHD86y8.o
  .sbss.xFreeBytesRemaining
-                0x600518f4        0x4 /tmp/ccoB3SHw.o
- .sbss.pxEnd    0x600518f8        0x4 /tmp/ccoB3SHw.o
- .sbss.xStart   0x600518fc        0x8 /tmp/ccoB3SHw.o
+                0x6005195c        0x4 /tmp/ccHD86y8.o
+ .sbss.pxEnd    0x60051960        0x4 /tmp/ccHD86y8.o
+ .sbss.xStart   0x60051964        0x8 /tmp/ccHD86y8.o
+ .sbss.rx_r     0x6005196c        0x4 /tmp/ccMdKA9f.o
+ .sbss.rx_w     0x60051970        0x4 /tmp/ccMdKA9f.o
  *(COMMON)
-                0x60051904                        . = ALIGN (0x4)
-                0x60051904                        __bss_end = .
+                0x60051974                        . = ALIGN (0x4)
+                0x60051974                        __bss_end = .
 
-.stack          0x60051904     0x100c load address 0x60001a3c
-                0x60051910                        . = ALIGN (0x10)
- *fill*         0x60051904        0xc 
-                0x60051910                        __stack_bottom = .
-                0x60052910                        . = (__stack_bottom + 0x1000)
- *fill*         0x60051910     0x1000 
-                0x60052910                        __stack_top = .
+.stack          0x60051974     0x100c load address 0x60001db8
+                0x60051980                        . = ALIGN (0x10)
+ *fill*         0x60051974        0xc 
+                0x60051980                        __stack_bottom = .
+                0x60052980                        . = (__stack_bottom + 0x1000)
+ *fill*         0x60051980     0x1000 
+                0x60052980                        __stack_top = .
 
 .freertos_heap  0x40000000    0x10000
                 0x40000000                        . = ALIGN (0x10)
                 0x40000000                        __freertos_heap_start = .
  *(.freertos_heap)
  .freertos_heap
-                0x40000000    0x10000 /tmp/ccVEFJRo.o
+                0x40000000    0x10000 /tmp/ccMdKA9f.o
                 0x40000000                ucHeap
                 0x40010000                        . = ALIGN (0x10)
                 0x40010000                        __freertos_heap_end = .
