@@ -55,6 +55,25 @@ the back-end of a memory controller chain. Runs on the Digilent **Arty A7-35T**
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
+### Serial-link IF signal list (2 channels × 8 lanes = 36 wires)
+
+The `slink` instances are generated with `NumChannels=2`, `NumLanes=8`,
+`EnDdr=1` (from `slink_reg_pkg`). Each instance exposes exactly this IF, and
+the two are wired peer-to-peer (`slink2_ddr_i = slink1_ddr_o`, etc.):
+
+| Signal (per instance) | Width | Dir (host ⇄ remote) | Role |
+|-----------------------|-------|---------------------|------|
+| `ddr_o[ch][lane]`     | 2×8   | out (TX data)       | serialized AXI flit payload, one bit per lane, DDR-muxed (2 bits per `clk_slow` period: `data_lo`/`data_hi`) |
+| `ddr_i[ch][lane]`     | 2×8   | in (RX data)        | the peer's `ddr_o`, sampled with the forwarded clock |
+| `ddr_rcv_clk_o[ch]`   | 2×1   | out (fwd clock)     | source-synchronous receive clock for the **peer's** `ddr_i`; toggle FF at `clk_i / clk_div` (reset value 8) |
+| `ddr_rcv_clk_i[ch]`   | 2×1   | in (fwd clock)      | clocks this instance's RX samplers — comes from the peer |
+
+**Total: 2 × (8 + 8 + 1 + 1) = 36 wires.** Nothing else crosses — no reset,
+no APB, no shared clock. Each instance's clock (`clk_sys` for #1, MIG `ui_clk`
+for #2) is completely independent; the peer recovers bit alignment purely from
+the forwarded clock, so the 36 wires are the only coupling between the two
+"dies". In this experiment they are plain fabric nets; in a 2-die system they
+would be the die-to-die pads.
 
 ## Status
 
