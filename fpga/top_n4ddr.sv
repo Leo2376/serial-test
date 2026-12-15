@@ -75,11 +75,13 @@ module top_n4ddr
 
     // reset synchronizer for clk_sys
     logic [2:0] rst_ff;
+    // Active-low release: hold at 0 while unlocked, shift in 1s after lock.
+    // (Was inverted: released while unlocking, then stuck in reset forever.)
     always_ff @(posedge clk_sys or negedge locked) begin
         if (!locked)
-            rst_ff <= 3'b111;
+            rst_ff <= 3'b000;
         else
-            rst_ff <= {1'b0, rst_ff[2:1]};
+            rst_ff <= {1'b1, rst_ff[2:1]};
     end
     assign rst_sys_n = rst_ff[0];
 
