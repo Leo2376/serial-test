@@ -4,9 +4,11 @@
 set_property -dict {PACKAGE_PIN E3   IOSTANDARD LVCMOS33} [get_ports clk100]
 create_clock -period 10.000 -name sys_clk [get_ports clk100]
 
-# UART (PC <-> board FTDI)
-set_property -dict {PACKAGE_PIN C4   IOSTANDARD LVCMOS33} [get_ports uart_rx_i]
-set_property -dict {PACKAGE_PIN D4   IOSTANDARD LVCMOS33} [get_ports uart_tx_o]
+# UART (PC <-> board FTDI FT2232, channel A).
+# Digilent master XDC / Arty A7 schematic: uart_txd_in = A9 (FTDI TX -> FPGA),
+# uart_rxd_out = D10 (FPGA -> FTDI RX).
+set_property -dict {PACKAGE_PIN A9   IOSTANDARD LVCMOS33} [get_ports uart_rx_i]
+set_property -dict {PACKAGE_PIN D10  IOSTANDARD LVCMOS33} [get_ports uart_tx_o]
 
 # LEDs
 set_property -dict {PACKAGE_PIN H5   IOSTANDARD LVCMOS33} [get_ports {led[0]}]
@@ -14,8 +16,9 @@ set_property -dict {PACKAGE_PIN J5   IOSTANDARD LVCMOS33} [get_ports {led[1]}]
 set_property -dict {PACKAGE_PIN T9   IOSTANDARD LVCMOS33} [get_ports {led[2]}]
 set_property -dict {PACKAGE_PIN T10  IOSTANDARD LVCMOS33} [get_ports {led[3]}]
 
-# Active-low reset button
-set_property -dict {PACKAGE_PIN N17  IOSTANDARD LVCMOS33} [get_ports cpu_resetn]
+# Red RESET button (Arty A7 schematic: CK_RST net, ball C2 = IO_L16P_T2_35;
+# active-low: high at rest, low when pressed)
+set_property -dict {PACKAGE_PIN C2   IOSTANDARD LVCMOS33} [get_ports cpu_resetn]
 
 # The two serial_link instances are back-to-back inside the fabric: each
 # instance's forwarded ddr_rcv_clk_o feeds the peer's ddr_rcv_clk_i as a
