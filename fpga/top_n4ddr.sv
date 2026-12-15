@@ -23,7 +23,7 @@ module top_n4ddr
     inout  wire [15:0] ddr2_dq,
     inout  wire [1:0]  ddr2_dqs_n,
     inout  wire [1:0]  ddr2_dqs_p,
-    output wire [13:0] ddr2_addr,
+    output wire [12:0] ddr2_addr,   // DDR2 MT47H64M16: 13-bit row address
     output wire [2:0]  ddr2_ba,
     output wire        ddr2_ras_n,
     output wire        ddr2_cas_n,
@@ -287,8 +287,8 @@ module top_n4ddr
         .app_zq_req     (1'b0),
         .app_sr_active  (),
         .app_ref_ack    (),
-        .app_zq_ack     (),
-        .device_temp    ()
+        .app_zq_ack     ()
+        // no device_temp port: the DDR2 MIG config has XADC disabled
     );
 
     assign rst_link2_n = ~mig_ui_rst;

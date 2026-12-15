@@ -104,5 +104,9 @@ set prog [get_property PROGRESS [get_runs impl_1]]
 puts "IMPL PROGRESS: $prog"
 if {$prog ne "100%"} { puts "IMPL FAILED"; exit 1 }
 
-file copy -force [glob "$outdir/$proj.runs/impl_1/*.bit"] "$outdir/${proj}.bit"
+set bitfile [lindex [glob -nocomplain \
+    "$outdir/$proj/$proj.runs/impl_1/*.bit" \
+    "$outdir/$proj.runs/impl_1/*.bit"] 0]
+if {$bitfile eq ""} { puts "bitstream not found"; exit 1 }
+file copy -force $bitfile "$outdir/${proj}.bit"
 puts "BUILD DONE: $outdir/${proj}.bit"
