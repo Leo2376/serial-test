@@ -44,18 +44,21 @@ SECTIONS
         __bss_end = .;
     } > BRAM
 
-    /* main stack in BRAM top */
+    /* main stack in BRAM (4K), then FreeRTOS heap also in BRAM */
     .stack (NOLOAD) : {
         . = ALIGN(16);
         __stack_bottom = .;
-        . = ORIGIN(BRAM) + LENGTH(BRAM);
+        . = __stack_bottom + 4K;
         __stack_top = .;
     } > BRAM
 
     /* FreeRTOS heap and task stacks go to DDR */
-    .ddr (NOLOAD) : {
+    .freertos_heap (NOLOAD) : {
         . = ALIGN(16);
-        __ddr_start = .;
+        __freertos_heap_start = .;
+        KEEP(*(.freertos_heap))
+        . = ALIGN(16);
+        __freertos_heap_end = .;
     } > DDR
 
     __global_pointer$ = __data_start + 0x800;

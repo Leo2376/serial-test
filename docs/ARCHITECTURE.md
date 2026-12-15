@@ -39,6 +39,17 @@ SLINK #1 ┘   (uncached)             │
 
 Reset vector: `0x6000_0000`. Interrupts: machine timer from CLINT, UART rx irq (bit 2 of m_interrupt.ext).
 
+### Firmware memory usage (validated in simulation)
+
+- FreeRTOS heap (`ucHeap`, 64 KB, heap_4) and all task TCBs/stacks live at `0x4000_0000+`
+  (`.freertos_heap` in DDR, cached through the dcache — write-through).
+- The bare-metal/FreeRTOS DDR test region sits at `0x4004_0000`, **past the 64 KB heap**:
+  firmware must never overlap the test region with the heap (an earlier build placed the
+  test loop at 0x4000_0000 and corrupted the TCBs, which surfaced as a load fault in
+  `xTaskIncrementTick` reading a garbage `uxPriority`).
+- All DDR accesses go through the dcache (write-through, no uncacheable DDR window; the
+  peripheral AXI decoder has no route to DDR).
+
 ## Clocking
 
 - 100 MHz Arty osc → MMCM → `sys_clk` 50 MHz (CPU, peripherals, MIG ui via MIG's own ui_clk).

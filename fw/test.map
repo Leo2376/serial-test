@@ -9,10 +9,6 @@ Discarded input sections
  .text          0x00000000        0x0 main.o
  .data          0x00000000        0x0 main.o
  .bss           0x00000000        0x0 main.o
- .text.trap_handler
-                0x00000000      0x158 main.o
- .bss.timer_ticks
-                0x00000000        0x4 main.o
  .comment       0x00000000       0x23 main.o
  .riscv.attributes
                 0x00000000       0x37 main.o
@@ -30,7 +26,7 @@ Linker script and memory map
 LOAD start.o
 LOAD main.o
 
-.text           0x60000000      0x380
+.text           0x60000000      0x508
  *(.text.start)
  .text.start    0x60000000       0x6c start.o
                 0x60000000                _start
@@ -42,28 +38,33 @@ LOAD main.o
                 0x6000008c       0x50 main.o
  .text.uart_puthex
                 0x600000dc       0x64 main.o
+ .text.set_timer
+                0x60000140       0x3c main.o
  .text.test_region.isra.0
-                0x60000140       0x84 main.o
+                0x6000017c       0x84 main.o
+ .text.trap_handler
+                0x60000200      0x118 main.o
+                0x60000200                trap_handler
  .text.startup.main
-                0x600001c4       0xdc main.o
-                0x600001c4                main
-                0x600002a0                        . = ALIGN (0x4)
+                0x60000318      0x110 main.o
+                0x60000318                main
+                0x60000428                        . = ALIGN (0x4)
  *(.rodata .rodata.*)
  .rodata.trap_handler.str1.4
-                0x600002a0       0xca main.o
+                0x60000428       0xca main.o
                                  0x16 (size before relaxing)
  .rodata.main.str1.4
-                0x6000036a       0xb2 main.o
- *fill*         0x6000036a        0x2 
- .rodata.h.0    0x6000036c       0x11 main.o
-                0x60000380                        . = ALIGN (0x4)
- *fill*         0x6000037d        0x3 
+                0x600004f2       0xb2 main.o
+ *fill*         0x600004f2        0x2 
+ .rodata.h.0    0x600004f4       0x11 main.o
+                0x60000508                        . = ALIGN (0x4)
+ *fill*         0x60000505        0x3 
 
-.rela.dyn       0x60000380        0x0
+.rela.dyn       0x60000508        0x0
  .rela.text.start
-                0x60000380        0x0 start.o
+                0x60000508        0x0 start.o
 
-.data           0x60050000        0x4 load address 0x60000380
+.data           0x60050000        0x4 load address 0x60000508
                 0x60050000                        . = ALIGN (0x4)
                 0x60050000                        __data_start = .
  *(.data .data.*)
@@ -72,29 +73,35 @@ LOAD main.o
  *(.sdata .sdata.*)
                 0x60050004                        . = ALIGN (0x4)
                 0x60050004                        __data_end = .
-                0x60000380                        __data_load_start = LOADADDR (.data)
+                0x60000508                        __data_load_start = LOADADDR (.data)
 
-.bss            0x60050004     0x4000 load address 0x60000384
+.bss            0x60050004     0x4004 load address 0x6000050c
                 0x60050004                        . = ALIGN (0x4)
                 0x60050004                        __bss_start = .
  *(.bss .bss.*)
  .bss.expect    0x60050004     0x4000 main.o
+ .bss.timer_ticks
+                0x60054004        0x4 main.o
+                0x60054004                timer_ticks
  *(.sbss .sbss.*)
  *(COMMON)
-                0x60054004                        . = ALIGN (0x4)
-                0x60054004                        __bss_end = .
+                0x60054008                        . = ALIGN (0x4)
+                0x60054008                        __bss_end = .
 
-.stack          0x60054004     0xbffc load address 0x60000384
+.stack          0x60054008     0xbff8 load address 0x6000050c
                 0x60054010                        . = ALIGN (0x10)
- *fill*         0x60054004        0xc 
+ *fill*         0x60054008        0x8 
                 0x60054010                        __stack_bottom = .
                 0x60060000                        . = (ORIGIN (BRAM) + LENGTH (BRAM))
  *fill*         0x60054010     0xbff0 
                 0x60060000                        __stack_top = .
 
-.ddr            0x40000000        0x0
+.freertos_heap  0x40000000        0x0
                 0x40000000                        . = ALIGN (0x10)
-                0x40000000                        __ddr_start = .
+                0x40000000                        __freertos_heap_start = .
+ *(.freertos_heap)
+                0x40000000                        . = ALIGN (0x10)
+                0x40000000                        __freertos_heap_end = .
                 0x60050800                        __global_pointer$ = (__data_start + 0x800)
 
 /DISCARD/

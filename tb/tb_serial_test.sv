@@ -1,7 +1,6 @@
 // Simulation top for serial-test SoC: CPU + 2x serial link loopback + AXI RAM
 // standing in for the DDR3 MIG. UART TX is decoded and printed to the console.
-// Success criteria: boot banner appears on UART; DDR peek/poke results are
-// reported by the firmware over UART.
+// Debug traces under +define+PC_TRACE.
 `timescale 1ns/1ps
 
 module tb_serial_test;
@@ -47,6 +46,272 @@ module tb_serial_test;
         .rsp_o  (ddr_rsp)
     );
 
+`ifdef PC_TRACE
+    // ---------------- debug probes ----------------
+    int n_uart_wr = 0, n_mem_ev = 0, n_axi_ev = 0, n_clint_ev = 0;
+    int n_wwr = 0;
+    bit mtip_seen = 0;
+    bit lst_dumped = 0;
+    bit ddr_dumped = 0;
+    int unsigned probe_cnt = 0;
+    bit prev_ar_hs = 0, prev_ar_hs2 = 0;
+    bit aw_win = 0;
+    bit prev_dreq = 0, prev_awh = 0, prev_awh2 = 0, prev_arh = 0, prev_mawh = 0, prev_marh = 0;
+    bit dbg_win = 0;
+    bit prev_arbpush = 0, prev_arbpop = 0, prev_dcw = 0, prev_apush = 0;
+    bit dumped_once = 0;
+    int n_dcache_w = 0, n_adapt_aw = 0, n_adapt_ar = 0, n_model_aw = 0, n_model_ar = 0, n_model_aw_c = 0, n_cwr = 0, n_cwb = 0, n_mmw = 0, n_dcw2 = 0, n_apush = 0, n_lsuw = 0, n_axiw = 0;
+    int n_adapt2_aw = 0, n_adapt2_aw_c = 0, n_adapt2_w_c = 0;
+    int n_arb_push_w = 0, n_arb_push_w_c = 0, n_arb_pop_w = 0, n_arb_pop_w_c = 0;
+    time t_mtip = 0;
+    time last_probe_t = 0;
+    logic prev_mem_req = 0;
+    logic [4:0] prev_axi_ev = '0;
+
+    always @(posedge clk_sys) begin
+        if (rst_n) begin
+            dbg_win = (time'($time) >= 64'd12_100_000 && time'($time) < 64'd12_250_000);
+            // one-shot dump of model contents near the fault
+            if (!dumped_once && time'($time) >= 64'd12_180_000) begin
+                dumped_once = 1;
+                for (int w = 3200; w < 3212; w++)
+                    $display("[DMP %0t] [%04x] = %08x", $time, w*4,
+                             {u_ddr_model.mem[w*4+3], u_ddr_model.mem[w*4+2],
+                              u_ddr_model.mem[w*4+1], u_ddr_model.mem[w*4]});
+            end
+            // UART writes -> decoded text
+            if (dut.u_uart.wr_pulse) begin
+                n_uart_wr++;
+                $display("[UART wr %0t] addr=%08x data=%02x", $time,
+                         dut.u_uart.awaddr_q, dut.u_uart.wdata_q[7:0]);
+            end
+
+            // hop counters: where do dcache write requests die?
+            if (dut.mem_ch[0].request && !prev_dreq && !dut.mem_ch[0].rnw) begin
+                prev_dreq = 1;
+                n_dcache_w++;
+            end
+            if (!dut.mem_ch[0].request) prev_dreq = 0;
+            if (dut.mem_req.aw_valid && dut.mem_rsp.aw_ready && !prev_awh) begin
+                prev_awh = 1;
+                n_adapt_aw++;
+            end
+            if (!dut.mem_req.aw_valid) prev_awh = 0;
+            // arbiter-internal: FIFO push/pop address bits
+            if (dut.u_mem_axi_adapter.arb.request_push && !dut.u_mem_axi_adapter.arb.in_req.rnw
+                && !prev_arbpush) begin
+                prev_arbpush = 1;
+                n_arb_push_w++;
+                if (dut.u_mem_axi_adapter.arb.in_req.addr[24]) n_arb_push_w_c++;
+            end
+            if (!dut.u_mem_axi_adapter.arb.request_push) prev_arbpush = 0;
+            if (dut.u_mem_axi_adapter.arb.request_valid && dut.u_mem_axi_adapter.arb.request_pop
+                && !dut.u_mem_axi_adapter.arb.out_req.rnw && !prev_arbpop) begin
+                prev_arbpop = 1;
+                n_arb_pop_w++;
+                if (dut.u_mem_axi_adapter.arb.out_req.addr[24]) n_arb_pop_w_c++;
+            end
+            if (!(dut.u_mem_axi_adapter.arb.request_valid && dut.u_mem_axi_adapter.arb.request_pop)) prev_arbpop = 0;
+            if (dut.mem_axi_if.awvalid && dut.mem_axi_if.awready && !prev_awh2) begin
+                prev_awh2 = 1;
+                n_adapt2_aw++;
+                if (dut.mem_axi_if.awaddr[22:20] == 3'b100) n_adapt2_aw_c++;
+            end
+            if (!dut.mem_axi_if.awvalid) prev_awh2 = 0;
+            if (dut.mem_axi_if.wvalid && dut.mem_axi_if.wready && dut.mem_axi_if.wlast
+                && dut.mem_axi_if.awaddr[22:20] == 3'b100) n_adapt2_w_c++;
+            if (dut.mem_req.ar_valid && dut.mem_rsp.ar_ready && !prev_arh) begin
+                prev_arh = 1;
+                n_adapt_ar++;
+            end
+            if (!dut.mem_req.ar_valid) prev_arh = 0;
+            if (u_ddr_model.req_i.aw_valid && u_ddr_model.rsp_o.aw_ready && !prev_mawh) begin
+                prev_mawh = 1;
+                n_model_aw++;
+                if (u_ddr_model.req_i.aw.addr[22:20] == 3'b100) n_model_aw_c++;
+            end
+            if (!u_ddr_model.req_i.aw_valid) prev_mawh = 0;
+            if (u_ddr_model.req_i.ar_valid && u_ddr_model.rsp_o.ar_ready && !prev_marh) begin
+                prev_marh = 1;
+                n_model_ar++;
+            end
+            if (!u_ddr_model.req_i.ar_valid) prev_marh = 0;
+            // cache-miss (serial-link DDR) path: requests + returned words
+            if ((dbg_win && n_mem_ev < 900) && dut.cpu.cpu.dcache_mem.request && !prev_mem_req) begin
+                prev_mem_req = 1;
+                n_mem_ev++;
+                $display("[MEM %0t] req rnw=%b addr=%08x rlen=%0d pc=%08x", $time,
+                         dut.cpu.cpu.dcache_mem.rnw,
+                         {dut.cpu.cpu.dcache_mem.addr, 2'b00},
+                         dut.cpu.cpu.dcache_mem.rlen,
+                         dut.cpu.cpu.fetch_block.pc);
+            end
+            if (!dut.cpu.cpu.dcache_mem.request) prev_mem_req = 0;
+            if ((dbg_win && n_mem_ev < 900) && dut.cpu.cpu.dcache_mem.rvalid) begin
+                n_mem_ev++;
+                $display("[MEM %0t] rdata=%08x", $time, dut.cpu.cpu.dcache_mem.rdata);
+            end
+            // peripheral AXI events (ROM data / CLINT / UART reg reads)
+            if ((dbg_win && n_axi_ev < 900) && (dut.cpu_periph_axi.awaddr[23:16] != 8'h05
+                                  || dut.cpu_periph_axi.araddr[23:16] != 8'h05)) begin
+                logic [4:0] ev;
+                ev = {dut.cpu_periph_axi.awvalid && dut.cpu_periph_axi.awready,
+                      dut.cpu_periph_axi.wvalid && dut.cpu_periph_axi.wready,
+                      dut.cpu_periph_axi.bvalid && dut.cpu_periph_axi.bready,
+                      dut.cpu_periph_axi.arvalid && dut.cpu_periph_axi.arready,
+                      dut.cpu_periph_axi.rvalid && dut.cpu_periph_axi.rready};
+                if (ev != prev_axi_ev) begin
+                    prev_axi_ev = ev;
+                    n_axi_ev++;
+                    $display("[AXI %0t] aw=%b w=%b b=%b ar=%b r=%b awaddr=%08x araddr=%08x pc=%08x",
+                             $time, ev[4], ev[3], ev[2], ev[1], ev[0],
+                             dut.cpu_periph_axi.awaddr, dut.cpu_periph_axi.araddr,
+                             dut.cpu.cpu.fetch_block.pc);
+                end
+            end
+            // adapter AXI handshakes: read/write issue and B-return ORDER
+            if ((dbg_win && n_adapt2_aw < 200) && dut.mem_axi_if.awvalid && dut.mem_axi_if.awready) begin
+                n_adapt2_aw++;
+                $display("[ADW %0t] addr=%08x", $time, dut.mem_axi_if.awaddr);
+            end
+            if ((dbg_win && n_adapt2_aw < 200) && dut.mem_axi_if.arvalid && dut.mem_axi_if.arready)
+                $display("[ADR %0t] addr=%08x", $time, dut.mem_axi_if.araddr);
+            if ((dbg_win && n_adapt2_aw < 200) && dut.mem_axi_if.bvalid && dut.mem_axi_if.bready)
+                $display("[ADB %0t] id=%0d", $time, dut.mem_axi_if.bid);
+            // CLINT timer state
+            if (dut.u_clint.mtimecmp_q != dut.u_clint.mtime_q && !mtip_seen
+                && dut.u_clint.mtip_o) begin
+                mtip_seen = 1;
+                t_mtip = $time;
+                $display("[MTIP %0t] mtimecmp=%08x_%08x mtime=%08x pc=%08x", $time,
+                         dut.u_clint.mtimecmp_q[63:32], dut.u_clint.mtimecmp_q[31:0],
+                         dut.u_clint.mtime_q[31:0], dut.cpu.cpu.fetch_block.pc);
+            end
+            // DDR model contents around heap header + first TCBs at 40 ms
+            if ($time >= 40000000 && !ddr_dumped) begin
+                ddr_dumped = 1;
+                for (int w = 0; w < 16; w++)
+                    $display("[DDR %0t] [%04x] = %08x", $time, w*4,
+                             {u_ddr_model.mem[w*4+3], u_ddr_model.mem[w*4+2],
+                              u_ddr_model.mem[w*4+1], u_ddr_model.mem[w*4]});
+                for (int w = 65536; w < 65548; w++)
+                    $display("[DDRC %0t] [%05x] = %08x", $time, w*4,
+                             {u_ddr_model.mem[w*4+3], u_ddr_model.mem[w*4+2],
+                              u_ddr_model.mem[w*4+1], u_ddr_model.mem[w*4]});
+                for (int w = 256; w < 268; w++)
+                    $display("[DDR %0t] [%04x] = %08x", $time, w*4,
+                             {u_ddr_model.mem[w*4+3], u_ddr_model.mem[w*4+2],
+                              u_ddr_model.mem[w*4+1], u_ddr_model.mem[w*4]});
+            end
+
+
+
+            // store-data integrity: LSU-level wdata vs adapter AXI wdata
+            if (dut.cpu.cpu.dcache_mem.request && !dut.cpu.cpu.dcache_mem.rnw
+                && dut.cpu.cpu.dcache_mem.addr[18]
+                && n_lsuw < 10) begin
+                n_lsuw++;
+                $display("[LSUW %0t] addr=%08x wdata=%08x", $time,
+                         {dut.cpu.cpu.dcache_mem.addr, 2'b00},
+                         dut.cpu.cpu.dcache_mem.wdata);
+            end
+            if (dut.mem_axi_if.wvalid && dut.mem_axi_if.wready && dut.mem_axi_if.wlast
+                && n_axiw < 10) begin
+                n_axiw++;
+                $display("[AXIW %0t] wdata=%08x", $time, dut.mem_axi_if.wdata);
+            end
+
+            // arbiter push trace (what enters the AXI adapter)
+            if (dut.u_mem_axi_adapter.arb.request_push) begin
+                if (n_apush < 60 && time'($time) >= 64'd19_000_000) begin
+                    n_apush++;
+                    $display("[APUSH %0t] addr=%08x rnw=%b rlen=%0d wdata=%08x", $time,
+                             {dut.u_mem_axi_adapter.arb.in_req.addr, 2'b00},
+                             dut.u_mem_axi_adapter.arb.in_req.rnw,
+                             dut.u_mem_axi_adapter.arb.in_req.rlen,
+                             dut.u_mem_axi_adapter.arb.in_req.wdata);
+                end
+            end
+
+            // dcache-level write requests during the cached test window
+            if (dut.cpu.cpu.dcache_mem.request && !dut.cpu.cpu.dcache_mem.rnw
+                && !prev_dcw) begin
+                prev_dcw = 1;
+                if (time'($time) >= 64'd15_000_000_000 && time'($time) < 64'd40_000_000_000
+                    && n_dcw2 < 12) begin
+                    n_dcw2++;
+                    $display("[DCW2 %0t] addr=%08x wdata=%08x wbe=%b", $time,
+                             {dut.cpu.cpu.dcache_mem.addr, 2'b00},
+                             dut.cpu.cpu.dcache_mem.wdata,
+                             dut.cpu.cpu.dcache_mem.wbe);
+                end
+            end
+            if (!dut.cpu.cpu.dcache_mem.request) prev_dcw = 0;
+
+            // model mem-write trace for the cached region
+            if (u_ddr_model.req_i.w_valid && u_ddr_model.rsp_o.w_ready && dbg_win) begin
+                if (n_mmw < 400) begin
+                    n_mmw++;
+                    $display("[MMW %0t] idx=%05x data=%08x waddr_full=%08x", $time,
+                             u_ddr_model.w_addr & 20'hffff0, u_ddr_model.req_i.w.data,
+                             u_ddr_model.w_addr);
+                end
+            end
+
+            // definitive write trace: cached-region writes at the model
+            if (u_ddr_model.req_i.aw_valid && u_ddr_model.rsp_o.aw_ready
+                     && u_ddr_model.req_i.aw.addr[31:24] == 8'h40) begin
+                n_cwr++;
+                if (n_cwr < 24)
+                    $display("[CW %0t] AW addr=%08x wdata=%08x awq=%08x", $time,
+                             u_ddr_model.req_i.aw.addr, u_ddr_model.req_i.w.data,
+                             u_ddr_model.wr_addr_q);
+            end
+            if (u_ddr_model.req_i.w_valid && u_ddr_model.rsp_o.w_ready
+                     && u_ddr_model.req_i.w.last
+                     && u_ddr_model.req_i.aw.addr[31:24] == 8'h40) begin
+                n_cwb++;
+            end
+
+            // axi_ram_model trace: what address/len does it see, what data returns
+            if (dbg_win && !prev_ar_hs) prev_ar_hs = u_ddr_model.req_i.ar_valid && u_ddr_model.rsp_o.ar_ready;
+            if (!u_ddr_model.req_i.ar_valid) prev_ar_hs = 0;
+            if (mtip_seen && u_ddr_model.req_i.ar_valid && u_ddr_model.rsp_o.ar_ready && !prev_ar_hs2) begin
+                prev_ar_hs2 = 1;
+                $display("[DDRM %0t] AR addr=%08x len=%0d", $time,
+                         u_ddr_model.req_i.ar.addr, u_ddr_model.req_i.ar.len);
+            end
+            if (!u_ddr_model.req_i.ar_valid) prev_ar_hs2 = 0;
+            if (mtip_seen && u_ddr_model.rsp_o.r_valid && u_ddr_model.req_i.r_ready) begin
+                $display("[DDRM %0t] R data=%08x last=%b", $time,
+                         u_ddr_model.rsp_o.r.data, u_ddr_model.rsp_o.r.last);
+            end
+            // periodic core-state probe around MTIP
+            if (mtip_seen && probe_cnt < 40) begin
+                if ($time - last_probe_t >= 500000) begin
+                    last_probe_t = $time;
+                    probe_cnt++;
+                    $display("[PROBE %0t] pc=%08x gc_state=%0d",
+                             $time, dut.cpu.cpu.fetch_block.pc,
+                             dut.cpu.cpu.gc_unit_block.state);
+                end
+            end
+            // BRAM-resident FreeRTOS list heads at 40 ms
+            if ($time >= 40000000 && !lst_dumped) begin
+                lst_dumped = 1;
+                $display("[LIST %0t] pxDelayed=%08x pxCurrentTCB=%08x", $time,
+                         dut.u_scratch.mem[(32'h600518d0 - 32'h60050000) >> 2],
+                         dut.u_scratch.mem[(32'h600518d4 - 32'h60050000) >> 2]);
+                $display("[LIST] list1 count=%08x idx=%08x n0=%08x n1=%08x",
+                         dut.u_scratch.mem[(32'h60050038 - 32'h60050000) >> 2],
+                         dut.u_scratch.mem[(32'h6005003c - 32'h60050000) >> 2],
+                         dut.u_scratch.mem[(32'h60050044 - 32'h60050000) >> 2],
+                         dut.u_scratch.mem[(32'h60050048 - 32'h60050000) >> 2]);
+            end
+        end
+    end
+`endif
+
     // ------------------------------------------------------------------
     // UART TX decoder: prints received characters to stdout
     // ------------------------------------------------------------------
@@ -63,7 +328,7 @@ module tb_serial_test;
                     #(BIT_NS); // sample at each bit center
                     rx_shift[b] = uart_tx;
                 end
-                #(BIT_NS); // stop
+                #(BIT_NS); // stop bit
                 $write("%c", rx_shift);
                 rx_count++;
             end
@@ -77,112 +342,20 @@ module tb_serial_test;
     // ------------------------------------------------------------------
     // main
     // ------------------------------------------------------------------
-`ifdef PC_TRACE
-    int trace_cnt = 0;
-    int n_scratch_wr = 0, n_rom_axi_rd = 0, n_uart_wr = 0;
-    int ms_cnt = 0;
-    int clint_wr = 0, wstate_changes = 0;
-    logic [1:0] prev_wstate = 0;
-    int n_axi_ev = 0;
-    int n_mem_ev = 0;
-    logic prev_mem_req = 0;
-    logic [4:0] prev_axi_ev = '0;
-    bit dumped = 0;
-    logic prev_clint_arq = 0;
-    int n_clint_ev = 0;
-    always @(posedge clk_sys) begin
-        if (rst_n) begin
-            if (dut.u_scratch.aw_q && dut.u_scratch.w_q) n_scratch_wr++;
-            if (dut.u_rom.ar_q) n_rom_axi_rd++;
-            if (dut.u_clint.mtip_o || dut.u_clint.msip_o)
-                $display("[IRQ %0t] mtip=%b msip=%b", $time, dut.u_clint.mtip_o, dut.u_clint.msip_o);
-            if (dut.u_uart.wr_pulse) begin
-                n_uart_wr++;
-                $display("[UART wr %0t] addr=%08x data=%02x", $time,
-                         dut.u_uart.awaddr_q, dut.u_uart.wdata_q[7:0]);
-            end
-            // peripheral AXI activity trace (first 60 events)
-            // mem-port (cache miss path) activity
-            if (n_mem_ev < 40 && dut.cpu.cpu.dcache_mem.request && !prev_mem_req) begin
-                n_mem_ev++;
-                $display("[MEM %0t] rnw=%b addr=%08x pc=%08x", $time,
-                         dut.cpu.cpu.dcache_mem.rnw, {dut.cpu.cpu.dcache_mem.addr, 2'b00},
-                         dut.cpu.cpu.fetch_block.pc);
-            end
-            if (n_axi_ev < 80 && (dut.cpu_periph_axi.awaddr[23:16] != 8'h05
-                                  || dut.cpu_periph_axi.araddr[23:16] != 8'h05)) begin
-                logic [4:0] ev;
-                ev = {dut.cpu_periph_axi.awvalid && dut.cpu_periph_axi.awready,
-                      dut.cpu_periph_axi.wvalid && dut.cpu_periph_axi.wready,
-                      dut.cpu_periph_axi.bvalid && dut.cpu_periph_axi.bready,
-                      dut.cpu_periph_axi.arvalid && dut.cpu_periph_axi.arready,
-                      dut.cpu_periph_axi.rvalid && dut.cpu_periph_axi.rready};
-                if (ev != prev_axi_ev) begin
-                    prev_axi_ev = ev;
-                    n_axi_ev++;
-                    $display("[AXI %0t] aw=%b w=%b b=%b ar=%b r=%b awaddr=%08x araddr=%08x pc=%08x",
-                             $time,
-                             dut.cpu_periph_axi.awvalid && dut.cpu_periph_axi.awready,
-                             dut.cpu_periph_axi.wvalid && dut.cpu_periph_axi.wready,
-                             dut.cpu_periph_axi.bvalid && dut.cpu_periph_axi.bready,
-                             dut.cpu_periph_axi.arvalid && dut.cpu_periph_axi.arready,
-                             dut.cpu_periph_axi.rvalid && dut.cpu_periph_axi.rready,
-                             dut.cpu_periph_axi.awaddr, dut.cpu_periph_axi.araddr,
-                             dut.cpu.cpu.fetch_block.pc);
-                end
-            end
-            prev_mem_req <= dut.cpu.cpu.dcache_mem.request;
-            if (n_clint_ev < 30 && dut.u_clint.ar_q != prev_clint_arq) begin
-                prev_clint_arq = dut.u_clint.ar_q;
-                n_clint_ev++;
-                $display("[CLNT %0t] ar_q=%b rd_pulse=%b araddr_q=%08x", $time,
-                         dut.u_clint.ar_q, dut.u_clint.rd_pulse, dut.u_clint.araddr_q);
-            end
-            if (n_clint_ev < 30 && dut.u_clint.rd_pulse) begin
-                n_clint_ev++;
-                $display("[CLNT %0t] RD_PULSE data=%08x", $time, dut.u_clint.rdata_o);
-            end
-            if ($time >= 987570 && $time <= 988000 && clk_sys)
-                $display("[CYC %0t] dec_rs=%0d rsel=%0d rv2=%b rv_o=%b rvC=%b rdata_o=%08x cpu_rv=%b cpu_rr=%b",
-                         $time, dut.u_decoder.r_state_q, dut.u_decoder.rsel_q,
-                         dut.u_decoder.rvalid_i[2], dut.u_decoder.rvalid_o, dut.u_clint.rvalid_o, dut.u_decoder.rdata_o,
-                         dut.cpu_periph_axi.rvalid, dut.cpu_periph_axi.rready);
-            if (clk_sys) begin
-                ms_cnt++;
-                if (dut.u_clint.wr_pulse) clint_wr++;
-                if (dut.u_decoder.w_state_q != prev_wstate) begin
-                    prev_wstate = dut.u_decoder.w_state_q;
-                    wstate_changes++;
-                end
-                if (dut.cpu.cpu.fetch_block.pc == 32'h6000018c && !dumped) begin
-                    dumped = 1;
-                    $display("[DUMP %0t] dec_rstate=%0d rsel=%0d clint_arq=%b rd_pulse=%b clint_araddr=%08x dec_rvalid2=%b dec_arvalid2=%b",
-                             $time,
-                             dut.u_decoder.r_state_q, dut.u_decoder.rsel_q,
-                             dut.u_clint.ar_q, dut.u_clint.rd_pulse, dut.u_clint.araddr_q,
-                             dut.u_decoder.rvalid_i[2], dut.u_decoder.arvalid_o[2]);
-                end
-                if (ms_cnt == 25_000) begin // 0.5ms @ 50MHz
-                    ms_cnt = 0;
-                    $display("[STAT %0t] clint_wr=%0d wstate=%0d wch=%0d pc=%08x sl2aw(v,r)=%b,%b upaw(v,r)=%b,%b upw(v,r)=%b,%b",
-                             $time, clint_wr, prev_wstate, wstate_changes,
-                             dut.cpu.cpu.fetch_block.pc,
-                             dut.u_decoder.awvalid_o[2], dut.u_decoder.awready_i[2],
-                             dut.u_decoder.awvalid_i, dut.u_decoder.awready_o,
-                             dut.u_decoder.wvalid_i, dut.u_decoder.wready_o);
-                end
-            end
-        end
-    end
-`endif
-
     initial begin
         repeat (RstCycles) @(posedge clk_sys);
         rst_n = 1'b1;
         $display("[TB] reset released");
         // let the firmware run; it prints boot banner + DDR test results
+`ifdef PC_TRACE
+        #80_000_000; // 80 ms: FreeRTOS bring-up + ticks + ISR DDR test
+`else
         #60_000_000; // 60 ms sim time
+`endif
         $display("\n[TB] done, %0d uart chars received", rx_count);
+        $display("[HOPS] dcache_w=%0d adapt_aw=%0d adapt_ar=%0d model_aw=%0d model_ar=%0d aw_cached=%0d", n_dcache_w, n_adapt_aw, n_adapt_ar, n_model_aw, n_model_ar, n_model_aw_c);
+        $display("[HOPS2] adapt2_aw=%0d adapt2_aw_cached=%0d adapt2_w_cached=%0d", n_adapt2_aw, n_adapt2_aw_c, n_adapt2_w_c);
+        $display("[HOPS3] arb_push_w=%0d push_cached=%0d arb_pop_w=%0d pop_cached=%0d", n_arb_push_w, n_arb_push_w_c, n_arb_pop_w, n_arb_pop_w_c);
         $finish;
     end
 

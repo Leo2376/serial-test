@@ -57,8 +57,11 @@ module axi_ram_model
     logic [3:0]  r_id_q;
     logic        r_last_q;
 
+    // byte address masked into the model array so read and write paths
+    // alias identically (the real DDR is larger; sim model is small)
+    localparam logic [31:0] ADDR_MASK = NUM_WORDS - 1;
     logic [31:0] beat_addr;
-    assign beat_addr = rd_addr_q + ({{24{1'b0}}, rd_beat_q} << 2);
+    assign beat_addr = (rd_addr_q + ({{24{1'b0}}, rd_beat_q} << 2)) & ADDR_MASK & ~32'h3;
 
     always_ff @(posedge clk_i) begin
         if (!rst_ni) begin
@@ -95,7 +98,11 @@ module axi_ram_model
     logic w_last_hs;
 
     assign rsp_o.aw_ready = ~aw_accepted;
-    assign rsp_o.w_ready  = 1'b1;
+    // Only accept W beats while an AW is held. A W beat accepted before its
+    // AW would land at the stale wr_addr_q (previous write's address) and
+    // corrupt memory. Delaying w_ready until the AW arrives is AXI-legal:
+    // masters must hold wvalid until the handshake completes.
+    assign rsp_o.w_ready  = aw_accepted;
 
     always_ff @(posedge clk_i) begin
         if (!rst_ni) begin
@@ -127,7 +134,7 @@ module axi_ram_model
         if (rst_ni && req_i.w_valid && rsp_o.w_ready) begin
             for (int b = 0; b < 4; b++) begin
                 if (req_i.w.strb[b])
-                    mem[w_addr[$clog2(NUM_WORDS)-1:2]*4 + b] <= req_i.w.data[8*b +: 8];
+                    mem[((w_addr & ADDR_MASK) & ~32'h3) + b] <= req_i.w.data[8*b +: 8];
             end
         end
     end

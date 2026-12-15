@@ -1,0 +1,34 @@
+# serial-test FreeRTOS firmware image (rom.hex)
+CROSS  ?= riscv64-unknown-elf-
+CC     = $(CROSS)gcc
+KDIR   ?= ../FreeRTOS-Kernel
+PDIR   ?= $(KDIR)/portable/GCC/RISC-V
+XDIR   ?= $(KDIR)/portable/GCC/RISC-V/chip_specific_extensions/RV32I_CLINT_no_extensions
+MMANG  ?= $(KDIR)/portable/MemMang
+
+MARCH  = rv32im_zicsr
+MABI   = ilp32
+CFLAGS = $(EXTRA_CFLAGS) -march=$(MARCH) -mabi=$(MABI) -mcmodel=medany -Os -g0 -Wall \
+         -ffunction-sections -fdata-sections -fno-builtin \
+         -I. -Ifrtos -Ifrtos/include -I$(KDIR)/include -I$(PDIR) -I$(XDIR)
+ASFLAGS = $(CFLAGS)
+LDFLAGS = $(EXTRA_CFLAGS) -T ld/rom.ld -nostdlib -Wl,--gc-sections -Wl,-Map=freertos.map
+IMAGE = freertos
+
+KRNL = $(KDIR)/tasks.c $(KDIR)/list.c \
+       $(PDIR)/port.c $(MMANG)/heap_4.c frtos/main.c frtos/libc_shim.c start.S $(PDIR)/portASM.S
+
+freertos.elf: $(KRNL) ld/rom.ld
+	$(CC) $(CFLAGS) $(LDFLAGS) $(KRNL) -o $@
+
+freertos.hex: freertos.elf
+	$(CROSS)objcopy -O verilog --verilog-data-width=4 $< frt.hex
+	python3 hexconv.py frt.hex $@
+
+rom.hex: freertos.hex
+	@true
+
+clean:
+	rm -f *.o *.elf *.hex *.map *.lst frt.hex
+
+.PHONY: clean

@@ -87,7 +87,12 @@ module cva5_soc_wrapper
             LINE_W : 4,
             WAYS : 1,
             USE_EXTERNAL_INVALIDATIONS : 0,
-            USE_NON_CACHEABLE : 1,   // direct (uncached) peek/poke window for DDR tests
+            USE_NON_CACHEABLE : 0,   // no uncacheable window: the peripheral-AXI
+                                     // decoder has no route to DDR, so uncacheable
+                                     // accesses at 0x4000xxxx would alias to the
+                                     // ROM slave (addr[23:16]==0x00). All DDR is
+                                     // cached (write-through); peek/poke uses the
+                                     // same cached path.
             NON_CACHEABLE : '{
                 L: 32'h4000_0000,
                 H: 32'h4000_3FFF

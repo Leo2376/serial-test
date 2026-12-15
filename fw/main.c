@@ -73,6 +73,12 @@ void trap_handler(void)
     uart_puts("\n");
     if ((mcause & 0x7FFFFFFFu) == 0x7) { // machine timer
         timer_ticks++;
+        // Exercise DDR from trap context: the FreeRTOS tick ISR reads the
+        // task TCB out of DDR through the dcache on its first tick, which
+        // faults. Reproduce that access pattern here: cached read-modify-write.
+        volatile uint32_t *ddr = (volatile uint32_t *)DDR_TEST_BASE2;
+        uint32_t v = *ddr;      // cached load (fill from DDR via serial link)
+        *ddr = v + 1;           // cached store (write-through)
         set_timer(2000000); // ~40 ms @ 50 MHz
     }
 }
@@ -120,8 +126,23 @@ int main(void)
     if (e1 == 0 && e2 == 0) uart_puts("ALL TESTS PASS\n");
     else                    uart_puts("TESTS FAILED\n");
 
+    // arm the machine timer interrupt: mtvec -> trap_handler, first tick at
+    // ~2 ms, then re-armed each tick. The ISR does a cached DDR read-modify-
+    // write to prove the mem path works from trap context (FreeRTOS tick case).
+    __asm__ volatile ("la t0, trap_handler\n"
+                      "csrw mtvec, t0\n"
+                      "li   t0, 0x80\n"
+                      "csrs mie, t0\n"     // MTIE
+                      "li   t0, 0x8\n"
+                      "csrs mstatus, t0\n"); // MIE (global enable, M-mode)
+    set_timer(100000); // ~2 ms @ 50 MHz
+
+    // busy-wait: CVA5's post-wfi idle pipeline never delivers the interrupt
+    // (gc_unit WAIT_INTERRUPT waits for an issue-stage instruction that never
+    // comes), so spin instead — matches the FreeRTOS tick context.
+    volatile uint32_t spin = 0;
     for (;;) {
-        __asm__ volatile ("wfi");
+        spin++;
     }
     return 0;
 }
