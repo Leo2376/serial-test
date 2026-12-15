@@ -242,7 +242,7 @@ module top_n4ddr
 
         .sys_clk_i      (clk100),
         .clk_ref_i      (clk_ref200),
-        .sys_rst        (~cpu_resetn),
+        .sys_rst        (cpu_resetn),   // MIG sys_rst is ACTIVE LOW (SysResetPolarity)
 
         .ui_clk         (mig_ui_clk),
         .ui_clk_sync_rst(mig_ui_rst),
