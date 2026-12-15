@@ -53,6 +53,13 @@ set_property -dict [list \
 generate_target all [get_ips axi_dwc]
 
 add_files -fileset constrs_1 "$script_dir/arty_a7_35t.xdc"
+# The MIG's own XDC is processed scoped to the IP cell, where get_ports
+# resolves to netlist pins and PACKAGE_PIN/IOSTANDARD cannot be set
+# (CRITICAL WARNING Netlist 29-160, then Place 30-69 unplaced IOBUFs).
+# Add it unscoped to the top-level constraints as well: the top's ddr3_*
+# port names match the MIG's, so the pin locations apply directly.
+set xdc_mig [glob "$outdir/serial_test.gen/sources_1/ip/ddr3_mig/ddr3_mig/user_design/constraints/ddr3_mig.xdc"]
+add_files -fileset constrs_1 $xdc_mig
 set_property top top_arty [current_fileset]
 
 # ---- synth + P&R + bitstream -----------------------------------------
