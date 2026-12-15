@@ -38,6 +38,7 @@ module top_arty
 );
 
     logic        clk_sys, locked;
+    logic        clkfb;            // MMCM feedback loop
     logic        clk_ref200;       // 200 MHz MIG iodelay reference clock
     logic        rst_sys_n, rst_link2_n;
     logic        mig_ui_clk;       // MIG user interface clock (~83.3 MHz)
@@ -56,7 +57,8 @@ module top_arty
         .CLKOUT1_DIVIDE     (5),       // -> 200 MHz (MIG clk_ref)
         .CLKFBOUT_PHASE     (0.0)
     ) pll_sys (
-        .CLKFBOUT   (),
+        .CLKFBOUT   (clkfb),     // feedback loop: without it the MMCM
+                                 // never locks and the CPU stays in reset
         .CLKOUT0    (clk_sys),
         .CLKOUT1    (clk_ref200),
         .CLKOUT2    (),
@@ -68,7 +70,7 @@ module top_arty
         .CLKIN1     (clk100),
         .PWRDWN     (1'b0),
         .RST        (1'b0),
-        .CLKFBIN    ()
+        .CLKFBIN    (clkfb)
     );
 
     // reset synchronizer for clk_sys
