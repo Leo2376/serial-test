@@ -1,13 +1,60 @@
 # serial-test
 
-An FPGA test system for the Digilent **Arty A7-35T** that exercises a RISC-V CPU
-running FreeRTOS against DDR3 memory through a **die-to-die serial link pair**
-(PULP `serial_link`), used as the back-end of a memory controller chain.
+An FPGA test system that exercises a RISC-V CPU running FreeRTOS against DDR
+memory through a **die-to-die serial link pair** (PULP `serial_link`), used as
+the back-end of a memory controller chain. Runs on the Digilent **Arty A7-35T**
+(DDR3) and **Nexys4 DDR** (DDR2).
+
+## The experiment
 
 ```
-UART <--> bus <--> CVA5 CPU (8KB I$/D$) <--> bus <--> serial_link <--> serial_link <--> DDR3 MIG
-       ROM, CLINT, scratch BRAM        36 IF wires, no shared clocks
+┌──────────────────────────────────────────────────────────────────────────┐
+│                      FPGA fabric (Artix-7)                               │
+│                                                                          │
+│  PC ◄──115200 8N1──► UART ──┐                                            │
+│  (peek/poke console)        │ AXI-Lite                                   │
+│                             ▼                                            │
+│                    ┌──────────────────┐   ┌─────────────────────────┐    │
+│  boot ROM 16 KB    │  AXI-Lite        ├───► CLINT: mtime/mtip     │      │
+│  (Wishbone ibus)   │  decoder         │   │ (timer tick interrupt)  │    │
+│  ◄── wishbone ──┐  │  0x6000–0x6005   │   └─────────────────────────┘    │
+│                 │  └──┬───────────────┘                                  │
+│        ┌────────┴─────▼──────┐                                           │
+│        │     CVA5 RV32IM     │                                           │
+│        │   8KB I$   8KB D$   │  write-through cache, DDR window          │
+│        │     (FreeRTOS)      │                                           │
+│        └──────────┬──────────┘                                           │
+│                   │ cache misses + uncached stores/loads (AXI4, 32-bit)  │
+│                   ▼                                                      │
+│        ┌──────────────────┐                                              │
+│        │  serial_link #1  │  "host" die — clk_sys 50 MHz                 │
+│        └────────┬─────────┘  APB regs @ 0x6003_xxxx                      │
+│                 │                                                        │
+│                 │  36 IF wires: 2 channels × 8 lanes (ddr_o/ddr_i)       │
+│                 │  + forwarded ddr_rcv_clk — the ONLY things crossing    │
+│                 │  ═════ NO shared clock, no phase reference ═════       │
+│                 ▼                                                        │
+│        ┌──────────────────┐                                              │
+│        │  serial_link #2  │  "remote" die — clk: MIG ui_clk (~75 MHz)    │
+│        └────────┬─────────┘  APB regs @ 0x6004_xxxx                      │
+│                 │ AXI4 32-bit, 4-bit IDs (DDR master)                    │
+│                 ▼                                                        │
+│        ┌──────────────────┐                                              │
+│        │ axi_dwc 32b↔128b │  ui_clk domain                               │
+│        └────────┬─────────┘                                              │
+│                 │ AXI4 128-bit                                           │
+│                 ▼                                                        │
+│        ┌──────────────────┐                                              │
+│        │  DDR2/DDR3 MIG   │  300/333 MHz memory clock                    │
+│        └────────┬─────────┘                                              │
+│                 ▼                                                        │
+│          DDR2 / DDR3 memory chips                                        │
+│                                                                          │
+│  one round: fill 4KB pattern ─► slink#1 ─► IF ─► slink#2 ─► dwc ─► MIG   │
+│  ─► DDR; read back, compare ─► [ddr round N err=00000000]                │
+└────────────────────────────────────────────────────────────────────────  ┘
 ```
+
 
 ## Status
 
@@ -15,8 +62,8 @@ UART <--> bus <--> CVA5 CPU (8KB I$/D$) <--> bus <--> serial_link <--> serial_li
 |------|--------|
 | 1. RTL + Vivado TCL, memory map, submodules | **done** — see `docs/ARCHITECTURE.md` |
 | 2. FreeRTOS ROM image for the memory map | **done** — `fw/` (bare-metal) and `fw/frtos/` (FreeRTOS) |
-| 3. Simulation: UART boot + DDR peek/poke | **done** — Verilator flow, both goals pass (97 UART chars) |
-| 4. Vivado bitstream for Arty A7-35T | **done** — `fpga/build/serial_test_arty.bit`, timing closed (WNS +0.46 ns) |
+| 3. Simulation: UART boot + DDR peek/poke | **done** — Verilator flow, boot + DDR test + console round-trip |
+| 4. Vivado bitstream | **done** — Arty A7-35T and Nexys4 DDR; **Nexys4 DDR validated on board** (see below) |
 
 ## Repository layout
 
