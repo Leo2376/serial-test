@@ -1,0 +1,5 @@
+fpga/build/
+fpga/*.log
+fpga/*.jou
+build_full.log
+*.jou

@@ -29,7 +29,7 @@ module top_arty
     // ------------------------------------------------------------------
     // 50 MHz system clock from the 100 MHz board oscillator
     // ------------------------------------------------------------------
-    PLLE2_BASE #(
+    MMCME2_BASE #(
         .BANDWIDTH          ("OPTIMIZED"),
         .CLKIN1_PERIOD      (10.000),
         .CLKFBOUT_MULT_F    (10.000),  // 100 -> 1000 MHz VCO
@@ -44,6 +44,7 @@ module top_arty
         .CLKOUT3    (),
         .CLKOUT4    (),
         .CLKOUT5    (),
+        .CLKOUT6    (),
         .LOCKED     (locked),
         .CLKIN1     (clk100),
         .PWRDWN     (1'b0),
