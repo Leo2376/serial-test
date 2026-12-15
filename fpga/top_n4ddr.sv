@@ -41,6 +41,7 @@ module top_n4ddr
     logic        clk_ref200;       // 200 MHz MIG iodelay reference clock
     logic        rst_sys_n, rst_link2_n;
     logic        mig_ui_clk;       // MIG user interface clock (~75 MHz)
+    logic        mig_mmcm_locked;  // MIG-internal MMCM lock status
     logic        mig_ui_rst;       // active high, ui_clk domain
     logic        calib_done;
 
@@ -98,7 +99,9 @@ module top_n4ddr
         .uart_rx_i    (uart_rx_i),
         .uart_tx_o    (uart_tx_o),
         .uart_irq_o   (),
-        .mtime_o      ()
+        .mtime_o      (),
+        .dbg_alive_led  (),
+        .dbg_banner_led ()
     );
 
     // ------------------------------------------------------------------
@@ -283,7 +286,7 @@ module top_n4ddr
         .s_axi_rvalid   (mig_rvalid),
         .s_axi_rready   (mig_rready),
         // unused ancillary
-        .mmcm_locked    (),
+        .mmcm_locked    (mig_mmcm_locked),
         .app_sr_req     (1'b0),
         .app_ref_req    (1'b0),
         .app_zq_req     (1'b0),
@@ -300,7 +303,8 @@ module top_n4ddr
     logic [24:0] hb_cnt;
     always_ff @(posedge clk_sys) hb_cnt <= hb_cnt + 25'd1;
     assign led[1] = ~hb_cnt[24];
-    assign led[2] = 1'b0;
-    assign led[3] = 1'b0;
+    assign led[2] = rst_sys_n;        // live: CPU reset actually released
+    assign led[3] = mig_mmcm_locked;  // MIG's internal MMCM locked
+    // (dbg_alive_led/dbg_banner_led unconnected in this build)
 
 endmodule

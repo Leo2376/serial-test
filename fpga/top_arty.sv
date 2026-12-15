@@ -99,7 +99,9 @@ module top_arty
         .uart_rx_i    (uart_rx_i),
         .uart_tx_o    (uart_tx_o),
         .uart_irq_o   (),
-        .mtime_o      ()
+        .mtime_o      (),
+        .dbg_alive_led  (led[2]),
+        .dbg_banner_led (led[3])
     );
 
     // ------------------------------------------------------------------
@@ -302,7 +304,6 @@ module top_arty
     logic [24:0] hb_cnt;
     always_ff @(posedge clk_sys) hb_cnt <= hb_cnt + 25'd1;
     assign led[1] = ~hb_cnt[24];
-    assign led[2] = 1'b0;
-    assign led[3] = 1'b0;
+    // led[2]/led[3]: sticky CPU-alive / banner-sent flags from the SoC
 
 endmodule

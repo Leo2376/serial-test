@@ -30,7 +30,10 @@ module serial_test_soc
     output logic        uart_tx_o,
     output logic        uart_irq_o,
     // diagnostics
-    output logic [63:0] mtime_o
+    output logic [63:0] mtime_o,
+    // bring-up: sticky flags, set by real AXI writes from the CPU
+    output logic        dbg_alive_led,   // any peripheral-AXI write handshake
+    output logic        dbg_banner_led   // a write to the UART THR (slave 1)
 );
 
     // =========================================================
@@ -376,5 +379,21 @@ module serial_test_soc
         .rdata_o  (p_rdata[5]),  .rresp_o   (p_rresp[5]),
         .rvalid_o (p_rvalid[5]), .rready_i  (p_rready[5])
     );
+
+    // ---- bring-up: sticky flags set by real CPU AXI writes ----
+    // alive: any peripheral-AXI write handshake (crt0 .bss clear etc.)
+    // banner: a write specifically to the UART THR (slave 1)
+    logic alive_q, banner_q;
+    always_ff @(posedge clk_sys_i) begin
+        if (!rst_sys_ni) begin
+            alive_q  <= 1'b0;
+            banner_q <= 1'b0;
+        end else begin
+            if (|p_awvalid & p_awvalid[1] & p_awready[1]) banner_q <= 1'b1;
+            if (|p_awvalid) alive_q <= 1'b1;
+        end
+    end
+    assign dbg_alive_led  = alive_q;
+    assign dbg_banner_led = banner_q;
 
 endmodule
