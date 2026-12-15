@@ -24,34 +24,46 @@ module rom_wb #(
     end
 
     // ---------------- wishbone (fetch) ----------------
-    logic        pending_q;
-    logic [15:0] addr_q;
+    // Synchronous (registered-data) read so the array infers BRAM, not
+    // distributed RAM (the A7-35T lacks LUTRAM for a 16 KB ROM with two
+    // async read ports). 2-cycle read latency, classic handshake.
+    logic        pending_q;   // request accepted, BRAM read in flight
+    logic        ack_q;
+    logic [13:0] addr_q;
+    logic [31:0] dat_q;
 
-    // CVA5 wishbone_master: adr[31:2] = word index (byte addr with low bits 0),
-    // stb/cyc held until ack, single beat.
+    // CVA5 wishbone_master (since cva5 abf530f): adr[29:0] is a WORD index
+    // (master drives ls.addr[31:2]); ROM is 4096 words -> adr[13:0].
     always_ff @(posedge clk_i) begin
         if (!rst_ni) begin
             pending_q <= 1'b0;
+            ack_q     <= 1'b0;
             addr_q    <= '0;
+            dat_q     <= '0;
         end else begin
-            if (wb.cyc && wb.stb && !wb.we && !pending_q) begin
-                addr_q    <= wb.adr[15:2];
+            if (wb.cyc && wb.stb && !wb.we && !pending_q && !ack_q) begin
+                addr_q    <= wb.adr[13:0];
                 pending_q <= 1'b1;
-            end else if (pending_q) begin
+            end else begin
                 pending_q <= 1'b0;
             end
+            ack_q <= pending_q;
+            if (pending_q)
+                dat_q <= mem[addr_q];
         end
     end
 
-    assign wb.dat_r = mem[addr_q];
-    assign wb.ack   = pending_q; // 1 cycle latency
+    assign wb.dat_r = dat_q;
+    assign wb.ack   = ack_q; // 2 cycles after accept
     assign wb.err   = 1'b0;
 
-    // ---------------- AXI-Lite read port ----------------
+    // ---------------- AXI-Lite read port (registered read, BRAM) --------
     logic        ar_q;
+    logic        rd_q, rd2_q;
     logic [15:0] ax_addr_q;
+    logic [31:0] rdata_q;
 
-    assign arready_o = ~ar_q;
+    assign arready_o = ~ar_q & ~rd_q;
 
     always_ff @(posedge clk_i) begin
         if (!rst_ni) begin
@@ -60,13 +72,21 @@ module rom_wb #(
         end else if (arvalid_i && arready_o) begin
             ar_q      <= 1'b1;
             ax_addr_q <= araddr_i[15:2];
-        end else if (rvalid_o && rready_i) begin
+        end else begin
             ar_q <= 1'b0;
         end
+
+        rd_q    <= ar_q;
+        rdata_q <= mem[ax_addr_q];
+
+        if (rd_q)
+            rd2_q <= 1'b1;
+        else if (rvalid_o && rready_i)
+            rd2_q <= 1'b0;
     end
 
-    assign rdata_o  = mem[ax_addr_q];
+    assign rdata_o  = rdata_q;
     assign rresp_o  = 2'b00;
-    assign rvalid_o = ar_q;
+    assign rvalid_o = rd2_q;
 
 endmodule

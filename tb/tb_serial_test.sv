@@ -353,9 +353,6 @@ module tb_serial_test;
         #60_000_000; // 60 ms sim time
 `endif
         $display("\n[TB] done, %0d uart chars received", rx_count);
-        $display("[HOPS] dcache_w=%0d adapt_aw=%0d adapt_ar=%0d model_aw=%0d model_ar=%0d aw_cached=%0d", n_dcache_w, n_adapt_aw, n_adapt_ar, n_model_aw, n_model_ar, n_model_aw_c);
-        $display("[HOPS2] adapt2_aw=%0d adapt2_aw_cached=%0d adapt2_w_cached=%0d", n_adapt2_aw, n_adapt2_aw_c, n_adapt2_w_c);
-        $display("[HOPS3] arb_push_w=%0d push_cached=%0d arb_pop_w=%0d pop_cached=%0d", n_arb_push_w, n_arb_push_w_c, n_arb_pop_w, n_arb_pop_w_c);
         $finish;
     end
 

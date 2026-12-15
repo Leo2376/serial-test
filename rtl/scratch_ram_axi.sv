@@ -49,11 +49,14 @@ module scratch_ram_axi #(
     assign bvalid_o = aw_q & w_q;
     assign bresp_o  = 2'b00;
 
-    // read side
+    // read side: registered (synchronous) read so the array infers BRAM
+    // instead of 16Kx32 distributed RAM, which exceeds the A7-35T.
     logic        ar_q;
+    logic        rd_q, rd2_q;
     logic [31:0] araddr_q;
+    logic [31:0] rdata_q;
 
-    assign arready_o = ~ar_q;
+    assign arready_o = ~ar_q & ~rd_q;
 
     always_ff @(posedge clk_i) begin
         if (!rst_ni) begin
@@ -62,13 +65,21 @@ module scratch_ram_axi #(
         end else if (arvalid_i && arready_o) begin
             ar_q     <= 1'b1;
             araddr_q <= araddr_i;
-        end else if (rvalid_o && rready_i) begin
+        end else begin
             ar_q <= 1'b0;
         end
+
+        rd_q  <= ar_q;
+        rdata_q <= mem[araddr_q[$clog2(WORDS)+1:2]];
+
+        if (rd_q)
+            rd2_q <= 1'b1;
+        else if (rvalid_o && rready_i)
+            rd2_q <= 1'b0;
     end
 
-    assign rdata_o  = mem[araddr_q[$clog2(WORDS)+1:2]];
+    assign rdata_o  = rdata_q;
     assign rresp_o  = 2'b00;
-    assign rvalid_o = ar_q;
+    assign rvalid_o = rd2_q;
 
 endmodule
