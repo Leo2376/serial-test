@@ -1,0 +1,71 @@
+# Project-based flow: MIG IP + AXI width converter + synth + P&R + bitstream.
+# Run:  /home/leo/prj/2025.2/Vivado/bin/vivado -mode batch -source build.tcl -notrace
+set script_dir [file normalize [file dirname [info script]]]
+set repo       [file normalize "$script_dir/.."]
+set part       xc7a35ticsg324-1L
+set outdir     "$script_dir/build"
+file mkdir $outdir
+cd $script_dir
+
+create_project -force serial_test $outdir -part $part
+
+# ---- RTL sources -----------------------------------------------------
+set sim_list "$repo/sim/all_files.txt"
+set fl [list]
+set fh [open $sim_list r]; set data [string trim [read $fh]]; close $fh
+foreach f [split [string map {"\n" " "} $data] " "] {
+    if {[string match "*/tb/*" $f] || [string match "*/test_benches/*" $f]} continue
+    if {[string match "*rand_id_queue*" $f] || [string match "*rand_verif*" $f]} continue
+    if {[file exists $f]} { lappend fl $f }
+}
+add_files -fileset sources_1 $fl
+add_files -fileset sources_1 "$script_dir/top_arty.sv"
+# keep the manually ordered list (all_files.txt is dependency-ordered,
+# top_arty.sv added last); do NOT let Vivado re-sort/prune it
+set_property source_mgmt_mode DisplayOnly [current_project]
+set_property top top_arty [current_fileset]
+
+# include dirs for packages that use `include "axi/typedef.svh" etc.
+set SL "$repo/serial_link"
+set_property include_dirs [list \
+    "$SL/src/include" "$SL/src/regs" \
+    "$SL/.bender/git/checkouts/apb-0fe75091e8985ab9/include" \
+    "$SL/.bender/git/checkouts/axi-027f4d374c643ffc/include" \
+    "$SL/.bender/git/checkouts/common_cells-9e3acfffbc037bc7/include" \
+    "$SL/.bender/git/checkouts/axi_stream-f735fbbf909d68c9/include" \
+] [current_fileset]
+
+# ---- MIG 7-series DDR3 for Arty A7-35T (native 128-bit AXI4) ----------
+create_ip -name mig_7series -vendor xilinx.com -module_name ddr3_mig
+set_property -dict [list \
+    CONFIG.XML_INPUT_FILE [file normalize "$script_dir/mig_a7_35t.prj"] \
+] [get_ips ddr3_mig]
+generate_target all [get_ips ddr3_mig]
+
+# ---- AXI data width converter 32 (SoC) <-> 128 (MIG), ui_clk domain ---
+create_ip -name axi_dwidth_converter -vendor xilinx.com -module_name axi_dwc
+set_property -dict [list \
+    CONFIG.PROTOCOL {AXI4} \
+    CONFIG.SI_DATA_WIDTH {32} \
+    CONFIG.MI_DATA_WIDTH {128} \
+    CONFIG.SI_ID_WIDTH {4} \
+] [get_ips axi_dwc]
+generate_target all [get_ips axi_dwc]
+
+add_files -fileset constrs_1 "$script_dir/arty_a7_35t.xdc"
+set_property top top_arty [current_fileset]
+
+# ---- synth + P&R + bitstream -----------------------------------------
+launch_runs synth_1 -jobs 4
+wait_on_run synth_1
+if {[get_property PROGRESS [get_runs synth_1]] ne "100%"} {
+    puts "SYNTH FAILED"; exit 1
+}
+launch_runs impl_1 -to_step write_bitstream -jobs 4
+wait_on_run impl_1
+set prog [get_property PROGRESS [get_runs impl_1]]
+puts "IMPL PROGRESS: $prog"
+if {$prog ne "100%"} { puts "IMPL FAILED"; exit 1 }
+
+file copy -force [glob "$outdir/serial_test.runs/impl_1/*.bit"] "$outdir/serial_test_arty.bit"
+puts "BUILD DONE: $outdir/serial_test_arty.bit"

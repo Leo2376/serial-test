@@ -1,0 +1,31 @@
+
+****** Vivado v2025.2 (64-bit)
+  **** SW Build 6299465 on Fri Nov 14 12:34:56 MST 2025
+  **** IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025
+  **** SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025
+  **** Start of session at: Tue Dec 15 02:13:36 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source gen_mig.tcl -notrace
+INFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1704] No user IP repositories specified
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository '/home/leo/prj/2025.2/data/ip'.
+ERROR: [Vivado 12-4372] Parameter 'C0_C_S_AXI_ADDR_WIDTH' is not configurable on IP 'ddr3_mig'.
+ERROR: [Vivado 12-1342] Failed to set property 'CONFIG.C0_C_S_AXI_ADDR_WIDTH' on IP 'ddr3_mig'.
+ERROR: [Vivado 12-4372] Parameter 'C0_C_S_AXI_DATA_WIDTH' is not configurable on IP 'ddr3_mig'.
+ERROR: [Vivado 12-1342] Failed to set property 'CONFIG.C0_C_S_AXI_DATA_WIDTH' on IP 'ddr3_mig'.
+ERROR: [Vivado 12-4372] Parameter 'C0_C_S_AXI_ID_WIDTH' is not configurable on IP 'ddr3_mig'.
+ERROR: [Vivado 12-1342] Failed to set property 'CONFIG.C0_C_S_AXI_ID_WIDTH' on IP 'ddr3_mig'.
+INFO: [Common 17-17] undo 'set_property'
+ERROR: [Common 17-39] 'set_property' failed due to earlier errors.
+
+    while executing
+"rdi::add_properties -dict {CONFIG.XML_INPUT_FILE /home/leo/prj/github/serial-test/fpga/mig_a7_35t.prj CONFIG.C0_C_S_AXI_DATA_WIDTH 32 CONFIG.C0_C_S_AX..."
+    invoked from within
+"set_property -dict [list \
+    CONFIG.XML_INPUT_FILE [file normalize "$script_dir/mig_a7_35t.prj"] \
+    CONFIG.C0_C_S_AXI_DATA_WIDTH {32} \
+    CONFI..."
+    (file "gen_mig.tcl" line 6)
+INFO: [Common 17-206] Exiting Vivado at Tue Dec 15 02:13:47 2026...

@@ -50,16 +50,24 @@ Reset vector: `0x6000_0000`. Interrupts: machine timer from CLINT, UART rx irq (
 - All DDR accesses go through the dcache (write-through, no uncacheable DDR window; the
   peripheral AXI decoder has no route to DDR).
 
-## Clocking
+## Clocking (FPGA top, fpga/top_arty.sv)
 
-- 100 MHz Arty osc → MMCM → `sys_clk` 50 MHz (CPU, peripherals, MIG ui via MIG's own ui_clk).
-- serial_link #1 link clock: sys_clk 50 MHz domain A.
-- serial_link #2 link clock: second MMCM output 50 MHz, phase-shifted (independent phase), so the
-  two instances share no clock tree.
-- MIG: sys clk 200 MHz ref / input 100 MHz, ui_clk ~81.25 MHz? (Use MIG default for 35T: DDR3
-  400 MHz? Arty SDRAM MT41K128M16 on 35T: 400 MHz max. Use 400 MHz, ui_clk 100 MHz, 4:1.)
-  AXI clock converter between serial_link #2 axi_out (50 MHz domain B) and MIG ui_clk.
+- 100 MHz Arty osc → PLL → `clk_sys` 50 MHz: CPU, peripherals, boot ROM,
+  serial_link #1 (link clock + registers).
+- serial_link #2 link clock = **MIG `ui_clk`** (~83.3 MHz, generated inside the
+  MIG from the 100 MHz board osc). The two instances share no clock tree;
+  the slink's own `apb_cdc` crosses its register accesses from `clk_sys`.
+- DDR AXI (serial_link #2 `axi_out`) is in the `ui_clk` domain, so the
+  SoC→MIG bridge is a pure **AXI data width converter (32↔128)**,
+  `fpga/top_arty.sv` instantiates it as `axi_dwc`; no clock converter needed.
+- Reset: `clk_sys` reset synchronized from the PLL lock; `clk_link2` reset from
+  the MIG's `ui_clk_sync_rst`.
 
+## Simulation clocking
+
+In the testbench both link clocks derive from independent testbench-generated
+clocks (50 MHz, independent phase), matching the "no shared clocks" rule; the
+DDR model runs on the link #2 clock.
 ## Serial link configuration
 
 - `NumChannels=2`, `NumLanes=8`, `EnDdr=1` → 16 bits/channel/cycle @ link clock, 36 IF wires
@@ -71,6 +79,25 @@ Reset vector: `0x6000_0000`. Interrupts: machine timer from CLINT, UART rx irq (
 
 ## Simulation
 
-xsim (Vivado 2025.2) — serial_link and CVA5 need full SystemVerilog (interfaces, type params).
-For the sim top, MIG is replaced by a simple AXI4 slave RAM model with the same UI port shape;
-the real MIG is instantiated only in the synth/bitstream build.
+Two flows:
+
+- **Verilator (primary, validated)**: `sim/all_files.txt` is the dependency-ordered
+  source list; `build.sh` compiles with `-DPC_TRACE` into `obj_dir/vsim`. The
+  testbench decodes the UART TX stream and prints the boot banner and the DDR
+  test rounds. Run time ~2.5 min wall for 80 ms of simulated time.
+- **xsim (Vivado 2025.2)**: the same RTL; the MIG is replaced by
+  `rtl/ax_ram_model.sv` (AXI4 slave RAM model, same port shape as the MIG shim),
+  which is only used in simulation. xsim needs the same include dirs as the
+  Verilator flow (`serial_link/src/include`, the bender checkout includes).
+
+Validated result (both heap placements):
+
+- UART boot banner `serial-test FreeRTOS boot`, `scheduler start`.
+- FreeRTOS timer ticks + ISR with cached-DDR read-modify-write: pass.
+- `[ddr round 00000000 err=00000000]`: 4 KB write + readback through the
+  serial-link pair into the DDR model with zero errors.
+
+Known firmware pitfall: the DDR test region (`0x4004_0000`) must stay clear of
+the FreeRTOS heap (`0x4000_0000`, 64 KB). Overlap corrupts the TCBs and shows up
+as a deterministic load fault in `xTaskIncrementTick` (garbage `uxPriority`),
+not as a data error.

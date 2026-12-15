@@ -1,0 +1,24 @@
+#-----------------------------------------------------------
+# Vivado v2025.2 (64-bit)
+# SW Build 6299465 on Fri Nov 14 12:34:56 MST 2025
+# IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025
+# SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025
+# Start of session at: Tue Dec 15 09:18:08 2026
+# Process ID         : 894957
+# Current directory  : /home/leo/prj/github/serial-test/fpga/build/serial_test.runs/synth_1
+# Command line       : vivado -log top_arty.vds -product Vivado -mode batch -messageDb vivado.pb -notrace -source top_arty.tcl
+# Log file           : /home/leo/prj/github/serial-test/fpga/build/serial_test.runs/synth_1/top_arty.vds
+# Journal file       : /home/leo/prj/github/serial-test/fpga/build/serial_test.runs/synth_1/vivado.jou
+# Running On         : pop-os
+# Platform           : Pop
+# Operating System   : Pop!_OS 24.04 LTS
+# Processor Detail   : Intel(R) Xeon(R) CPU           X5650  @ 2.67GHz
+# CPU Frequency      : 2660.788 MHz
+# CPU Physical cores : 6
+# CPU Logical cores  : 12
+# Host memory        : 16752 MB
+# Swap memory        : 16753 MB
+# Total Virtual      : 33506 MB
+# Available Virtual  : 22426 MB
+#-----------------------------------------------------------
+source top_arty.tcl -notrace

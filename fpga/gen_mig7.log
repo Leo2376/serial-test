@@ -1,0 +1,31 @@
+
+****** Vivado v2025.2 (64-bit)
+  **** SW Build 6299465 on Fri Nov 14 12:34:56 MST 2025
+  **** IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025
+  **** SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025
+  **** Start of session at: Tue Dec 15 02:13:56 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source gen_mig.tcl -notrace
+INFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1704] No user IP repositories specified
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository '/home/leo/prj/2025.2/data/ip'.
+INFO: [IP_Flow 19-3484] Absolute path of file '/home/leo/prj/github/serial-test/fpga/mig_a7_35t.prj' provided. It will be converted relative to IP Instance files '../../../../../mig_a7_35t.prj'
+INFO: [Device 21-403] Loading part xc7a35ticsg324-1L
+CRITICAL WARNING: [Mig7series 79-144] Invalid Input Clock Period 100. Setting to nearest possible Input Clock Period value 102.564.
+IPDIR=/home/leo/prj/github/serial-test/fpga/build/migprobe.srcs/sources_1/ip/ddr3_mig
+INFO: [IP_Flow 19-1686] Generating 'Instantiation Template' target for IP 'ddr3_mig'...
+INFO: [IP_Flow 19-1686] Generating 'Synthesis' target for IP 'ddr3_mig'...
+CRITICAL WARNING: [Mig7series 79-144] Invalid Input Clock Period 100. Setting to nearest possible Input Clock Period value 102.564.
+CRITICAL WARNING: [Mig7series 79-144] Invalid Input Clock Period 100. Setting to nearest possible Input Clock Period value 102.564.
+INFO: [IP_Flow 19-1686] Generating 'Simulation' target for IP 'ddr3_mig'...
+CRITICAL WARNING: [Mig7series 79-144] Invalid Input Clock Period 100. Setting to nearest possible Input Clock Period value 102.564.
+CRITICAL WARNING: [Mig7series 79-144] Invalid Input Clock Period 100. Setting to nearest possible Input Clock Period value 102.564.
+INFO: [IP_Flow 19-1686] Generating 'Implementation' target for IP 'ddr3_mig'...
+CRITICAL WARNING: [Mig7series 79-144] Invalid Input Clock Period 100. Setting to nearest possible Input Clock Period value 102.564.
+INFO: [IP_Flow 19-1686] Generating 'Change Log' target for IP 'ddr3_mig'...
+generate_target: Time (s): cpu = 00:00:56 ; elapsed = 00:00:56 . Memory (MB): peak = 2124.426 ; gain = 260.969 ; free physical = 529 ; free virtual = 23373
+PRJFILES: 
+TOPFILES: /home/leo/prj/github/serial-test/fpga/build/migprobe.srcs/sources_1/ip/ddr3_mig/ddr3_mig.xci
+INFO: [Common 17-206] Exiting Vivado at Tue Dec 15 02:15:19 2026...

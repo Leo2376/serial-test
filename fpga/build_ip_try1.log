@@ -1,0 +1,17 @@
+
+****** Vivado v2025.2 (64-bit)
+  **** SW Build 6299465 on Fri Nov 14 12:34:56 MST 2025
+  **** IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025
+  **** SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025
+  **** Start of session at: Tue Dec 15 02:05:09 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source build.tcl -notrace
+INFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1704] No user IP repositories specified
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository '/home/leo/prj/2025.2/data/ip'.
+INFO: [IP_Flow 19-3484] Absolute path of file '/home/leo/prj/github/serial-test/fpga/mig_a7_35t.prj' provided. It will be converted relative to IP Instance files '../../../../../mig_a7_35t.prj'
+Abnormal program termination (11)
+Please check '/home/leo/prj/github/serial-test/fpga/hs_err_pid843711.log' for details
+segfault in /home/leo/prj/2025.2/Vivado/bin/unwrapped/lnx64.o/vivado -exec vivado -mode batch -source build.tcl -notrace, exiting...

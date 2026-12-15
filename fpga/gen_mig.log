@@ -1,0 +1,22 @@
+
+****** Vivado v2025.2 (64-bit)
+  **** SW Build 6299465 on Fri Nov 14 12:34:56 MST 2025
+  **** IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025
+  **** SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025
+  **** Start of session at: Tue Dec 15 02:06:19 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source gen_mig.tcl -notrace
+INFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1704] No user IP repositories specified
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository '/home/leo/prj/2025.2/data/ip'.
+IPDIR=/home/leo/prj/github/serial-test/fpga/build/migprobe.srcs/sources_1/ip/ddr3_mig
+INFO: [IP_Flow 19-1686] Generating 'Instantiation Template' target for IP 'ddr3_mig'...
+ERROR: [xilinx.com:ip:mig_7series:4.2-0] ddr3_mig: Code generation aborted: Unconfigured MIG instance
+CRITICAL WARNING: [IP_Flow 19-1747] Failed to deliver file '/home/leo/prj/2025.2/data/ip/xilinx/mig_7series_v4_2/xit/instantiation_template.xit': 
+ERROR: [IP_Flow 19-167] Failed to deliver one or more file(s).
+ERROR: [IP_Flow 19-3505] IP Generation error: Failed to generate IP 'ddr3_mig'. Failed to generate 'Verilog Instantiation Template' outputs: 
+ERROR: [IP_Flow 19-98] Generation of the IP CORE failed.
+Failed to generate IP 'ddr3_mig'. Failed to generate 'Verilog Instantiation Template' outputs: 
+INFO: [Common 17-206] Exiting Vivado at Tue Dec 15 02:06:32 2026...
