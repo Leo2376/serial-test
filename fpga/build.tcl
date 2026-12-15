@@ -23,6 +23,9 @@ add_files -fileset sources_1 "$script_dir/top_arty.sv"
 # Boot ROM image: without this the $readmemh in rom_wb.sv fails silently
 # (Synth 8-4445) and the ROM ends up all-NOPs -> dead board.
 add_files -fileset sources_1 "$repo/fw/rom.hex"
+# $readmemh resolves "rom.hex" against the synth run dir, where it does not
+# exist; point the ROM at the absolute image path via a define instead.
+set_property verilog_define [list ROM_HEX_FILE=\"$repo/fw/rom.hex\"] [current_fileset]
 # keep the manually ordered list (all_files.txt is dependency-ordered,
 # top_arty.sv added last); do NOT let Vivado re-sort/prune it
 set_property source_mgmt_mode DisplayOnly [current_project]

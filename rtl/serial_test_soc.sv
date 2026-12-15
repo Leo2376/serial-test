@@ -240,9 +240,14 @@ module serial_test_soc
     end
 
     // ---- slave 0: ROM (AXI-Lite read-only data port) ----
+    // ROM_HEX_FILE can be defined on the command line (Vivado build.tcl sets
+    // it to an absolute path; sim/synthesis use the default "rom.hex").
+`ifndef ROM_HEX_FILE
+`define ROM_HEX_FILE "rom.hex"
+`endif
     rom_wb #(
         .WORDS    (4096),
-        .MEM_FILE ("rom.hex")
+        .MEM_FILE (`ROM_HEX_FILE)
     ) u_rom (
         .clk_i  (clk_sys_i),
         .rst_ni (rst_sys_ni),
