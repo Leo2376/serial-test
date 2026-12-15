@@ -17,10 +17,28 @@ module top_arty
     input  logic        uart_rx_i,
     output logic        uart_tx_o,
 
-    output logic [3:0]  led
+    output logic [3:0]  led,
+
+    // DDR3 physical interface (MIG; pin constraints from the MIG XDC)
+    inout  wire [15:0] ddr3_dq,
+    inout  wire [1:0]  ddr3_dqs_n,
+    inout  wire [1:0]  ddr3_dqs_p,
+    output wire [13:0] ddr3_addr,
+    output wire [2:0]  ddr3_ba,
+    output wire        ddr3_ras_n,
+    output wire        ddr3_cas_n,
+    output wire        ddr3_we_n,
+    output wire        ddr3_reset_n,
+    output wire [0:0]  ddr3_ck_p,
+    output wire [0:0]  ddr3_ck_n,
+    output wire [0:0]  ddr3_cke,
+    output wire [0:0]  ddr3_cs_n,
+    output wire [1:0]  ddr3_dm,
+    output wire        ddr3_odt
 );
 
     logic        clk_sys, locked;
+    logic        clk_ref200;       // 200 MHz MIG iodelay reference clock
     logic        rst_sys_n, rst_link2_n;
     logic        mig_ui_clk;       // MIG user interface clock (~83.3 MHz)
     logic        mig_ui_rst;       // active high, ui_clk domain
@@ -35,11 +53,12 @@ module top_arty
         .CLKFBOUT_MULT_F    (10.000),  // 100 -> 1000 MHz VCO
         .DIVCLK_DIVIDE      (1),
         .CLKOUT0_DIVIDE_F   (20.000),  // -> 50 MHz
+        .CLKOUT1_DIVIDE     (5),       // -> 200 MHz (MIG clk_ref)
         .CLKFBOUT_PHASE     (0.0)
     ) pll_sys (
         .CLKFBOUT   (),
         .CLKOUT0    (clk_sys),
-        .CLKOUT1    (),
+        .CLKOUT1    (clk_ref200),
         .CLKOUT2    (),
         .CLKOUT3    (),
         .CLKOUT4    (),
@@ -217,6 +236,7 @@ module top_arty
         .ddr3_odt       (ddr3_odt),
 
         .sys_clk_i      (clk100),
+        .clk_ref_i      (clk_ref200),
         .sys_rst        (~cpu_resetn),
 
         .ui_clk         (mig_ui_clk),
